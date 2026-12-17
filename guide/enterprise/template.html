@@ -308,14 +308,14 @@ dialog#zoom img{display:block;max-width:96vw;max-height:92vh;border-radius:10px;
 
   <section id="video">
     <h2>영상으로 먼저 보기</h2>
-    <p class="goal">시험 환경(Ubuntu 24.04 VM · LiteLLM 관리 UI · 개발자 PC)에서 STEP 1~5 와 STEP 7~10 을 따라 하며 녹화했습니다(약 7분, 느린 부분은 빨리 감기). 장면 버튼을 누르면 그 부분부터 재생합니다. 영상은 흐름을 보여 주는 용도이고, 값과 명령은 본문을 따르세요.</p>
+    <p class="goal">시험 환경(Ubuntu 24.04 VM · LiteLLM 관리 UI · 개발자 PC)에서 STEP 1~5 와 STEP 7~10 을 따라 하며 녹화했습니다(약 7분, 느린 부분은 빨리 감기). 장면 버튼을 누르면 그 부분부터 재생합니다. 영상은 흐름을 보여 주는 용도이고, 값과 명령은 본문을 따르세요. 영상은 소스를 {{base-commit}} 에 고정해 녹화했으므로 STEP 2 의 커밋 해시가 본문의 {{source-commit}} 과 다르게 보입니다.</p>
     {{video}}
   </section>
 
   <section id="summary">
     <h2>3분 요약</h2>
     <div class="callout ok"><b class="t">결론 — 8개 모델이 동작합니다</b>
-      <p>개발자 PC 의 Claude Code 에서 <code>ghcp-…</code> 별칭(LiteLLM 에 등록한, 개발자가 고르는 모델 이름) 8개를 쓸 수 있습니다. 작성자 환경(macOS)에서 Claude Code {{claude-version}} → LiteLLM {{litellm-version}} → 수정하지 않은 브리지 → GitHub Copilot 전 구간을 별칭마다 네 가지 작업(질문 · 파일 읽기 · 명령 실행 · 서브에이전트)으로 시험해 <b>32번 모두 성공</b>했습니다. 다만 <b>Copilot 계정 1개로 모든 개발자의 요청을 처리하는 구조</b>입니다. 전 직원에게 열기 전에 <a href="#ops">약관 확인 질문</a>과 <a href="#verified">검증 범위</a>를 읽으세요.</p></div>
+      <p>개발자 PC 의 Claude Code 에서 <code>ghcp-…</code> 별칭(LiteLLM 에 등록한, 개발자가 고르는 모델 이름) 8개를 쓸 수 있습니다. 작성자 환경(macOS)에서 Claude Code {{claude-version}} → LiteLLM {{litellm-version}} → 브리지 → GitHub Copilot 전 구간을 별칭마다 네 가지 작업(질문 · 파일 읽기 · 명령 실행 · 서브에이전트)으로 시험해 <b>32번 모두 성공</b>했습니다. 다만 <b>Copilot 계정 1개로 모든 개발자의 요청을 처리하는 구조</b>입니다. 전 직원에게 열기 전에 <a href="#ops">약관 확인 질문</a>과 <a href="#verified">검증 범위</a>를 읽으세요.</p></div>
 
     <div class="cards two">
       <div class="card">
@@ -509,19 +509,19 @@ dialog#zoom img{display:block;max-width:96vw;max-height:92vh;border-radius:10px;
     <p class="goal">LiteLLM 에서 개발자에게 보이는 이름(<b>별칭</b>)과 브리지에 보내는 이름(<b>Copilot 모델 ID</b>)을 나눕니다. 별칭은 <code>ghcp-</code> 뒤에 ID 를 붙입니다. 아래 8개만 시험했고, 값은 작성자 계정의 {{verify-date}} 결과라 계정 · 플랜 · 정책에 따라 다릅니다.</p>
     <div class="tablewrap">
       <table class="compact">
-        <thead><tr><th>Copilot 모델 ID<br><small>LiteLLM Model Name</small></th><th>별칭<br><small>Public Model Name</small></th><th>추론 강도(effort)</th><th>입력 한도<br><small>수정하지 않은 브리지</small></th></tr></thead>
+        <thead><tr><th>Copilot 모델 ID<br><small>LiteLLM Model Name</small></th><th>별칭<br><small>Public Model Name</small></th><th>추론 강도(effort)</th><th>입력 한도<br><small>토큰</small></th></tr></thead>
         <tbody>{{models:rows}}</tbody>
       </table>
     </div>
     <ul class="plain">
       <li><b>이름은 정확해야 합니다.</b> 카탈로그에 없는 이름은 다른 모델로 바뀌지 않고 HTTP 400 입니다.</li>
-      <li><b>입력 한도</b>는 수정하지 않은 브리지의 값입니다(<a href="{{src-url}}/src/model-map.mjs#L50"><code>MODEL_CONTEXT_WINDOW_TOKENS</code></a>). 한도를 넘는 대화는 <a href="#s9">STEP 9</a> 의 압축 창으로 Claude Code 가 압축해 이어 갑니다.</li>
-      <li data-evidence="model-context-raise"><b>한도를 올리려면 코드를 수정해야 합니다.</b> {{chip}} 환경 변수 · 모델 이름의 <code>[1m]</code> 접미어 · LiteLLM 설정으로는 바뀌지 않습니다. 코드의 <code>MODEL_CONTEXT_WINDOW_TOKENS</code> 에 모델 ID 를 더하면 한도가 모델마다 자기 최대값이 됩니다(임시 복사본 시험: carbon · sonnet-5.5 936,000, hydrogen · neon 983,040, sol 922,000, terra · haiku-5.5 · luna 872,000). 모두 983,040 으로 맞출 수는 없고 8개 공통의 최대는 872,000 입니다. 이 가이드는 수정하지 않은 브리지만 시험했으니, 올린다면 압축 창(<a href="#s9">STEP 9</a>)과 아래 요금 구간을 다시 정하세요.</li>
+      <li><b>입력 한도</b>는 브리지가 모델마다 Copilot 에 요청하는 컨텍스트 등급으로 정해지고, 8개 모두 <b>872,000 토큰 이상</b>입니다(<a href="{{src-url}}/src/model-map.mjs#L52"><code>MODEL_CONTEXT_WINDOW_TOKENS</code></a>). 모델마다 자기 최대값이라 모두 983,040 으로 맞출 수는 없습니다. 한도를 넘는 대화는 <a href="#s9">STEP 9</a> 의 압축 창으로 Claude Code 가 압축해 이어 갑니다.</li>
+      <li data-evidence="model-context-raise"><b>한도는 브리지 코드가 정합니다.</b> {{chip}} 환경 변수 · 모델 이름의 <code>[1m]</code> 접미어 · LiteLLM 설정으로는 바뀌지 않습니다. <code>MODEL_CONTEXT_WINDOW_TOKENS</code> 에 든 6개 모델(carbon · neon · sonnet-5.5 · sol · terra · luna)만 긴 컨텍스트 등급을 요청하고, 목록에 없는 모델은 기본 등급의 한도(시험에서 200,000 · 272,000 · 872,000 · 983,040)를 받습니다. 고정한 커밋 {{source-commit}} 은 {{base-commit}} 에서 5개를 더해 carbon · neon · sonnet-5.5 를 200,000 에서, sol · terra 를 272,000 에서 올린 것입니다. 다른 커밋을 쓰거나 모델을 더하면 <code>bridge.context_budget</code> 로그의 <code>tokenLimit</code> 으로 한도를 확인하세요.</li>
       <li><b>추론 강도</b>는 Claude Code 의 effort 설정이 그대로 전달됩니다. Gemini 는 <code>xhigh</code> · <code>max</code> 를 <code>high</code> 로 낮춥니다.</li>
       <li>이 8개 외의 모델은 시험하지 않았습니다. 작성자 계정에는 Opus 가 없었고 Claude Haiku 4.5 는 2026-12-14 에 퇴역했습니다.</li>
     </ul>
     <div class="callout warn" data-evidence="billing-measured doc-copilot-pricing billing-no-invoice-match"><b class="t">요금 — 입력이 길면 단가가 오릅니다 {{chip}}</b>
-      <p>SDK 가 보고한 단가는 8개 모델 모두 <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing">GitHub 공식 가격표</a>와 같았습니다. GPT-6 계열은 요청 하나의 입력이 약 272K 토큰을, Haiku 5.5 는 약 100K 를 넘으면 <b>그 요청 전체</b>(캐시 읽기 포함)가 더 높은 단가입니다. Sonnet 5.5 · Gemini 4 는 구간이 없습니다. 수정하지 않은 브리지에서 Sol · Terra 는 한도(272,000)에 막혀 경계를 넘지 않고, Luna 와 Haiku 5.5 는 넘을 수 있습니다. 압축 창 180000 은 GPT 요청을 272K 아래로 유지합니다. Haiku 5.5 를 메인으로 쓰면 100K 를 넘을 수 있으니 압축 창을 더 낮추는 것을 검토하세요(여유는 시험하지 못했습니다). 청구서와의 일치는 미검증입니다.</p></div>
+      <p>SDK 가 보고한 단가는 8개 모델 모두 <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing">GitHub 공식 가격표</a>와 같았습니다. GPT-6 계열은 요청 하나의 입력이 약 272K 토큰을, Haiku 5.5 는 약 100K 를 넘으면 <b>그 요청 전체</b>(캐시 읽기 포함)가 더 높은 단가입니다. Sonnet 5.5 · Gemini 4 는 구간이 없습니다. Sol · Terra 는 입력 한도(922,000 · 872,000)가 272K 보다 커서 한도가 이 경계를 막아 주지 않고, 272K 를 넘는 요청은 높은 단가로 청구됩니다(Sol 272,968 토큰 요청에서 확인). 압축 창 180000 은 GPT 요청을 272K 아래로 유지합니다. Haiku 5.5 를 메인으로 쓰면 100K 를 넘을 수 있으니 압축 창을 더 낮추는 것을 검토하세요(여유는 시험하지 못했습니다). 청구서와의 일치는 미검증입니다.</p></div>
   </section>
 
   <section id="s1" data-evidence="install-prod">
@@ -1060,7 +1060,7 @@ printf 'Authorization: Bearer %s\n' "$LITELLM_MASTER_KEY" | curl -s -X POST http
 unset LITELLM_MASTER_KEY</code></pre></div></details>
   </section>
 
-  <section id="s9" data-evidence="claude-code-e2e claude-code-compaction doc-claude-code no-pc" data-chip="claude-code-e2e claude-code-compaction">
+  <section id="s9" data-evidence="claude-code-e2e claude-code-compaction bridge-80pct doc-claude-code no-pc" data-chip="claude-code-e2e claude-code-compaction bridge-80pct">
     <h2><span class="step-no">STEP 9</span> 개발자 PC 설정 {{chip}}</h2>
     <p class="meta"><span><b>담당</b>개발자 (배포는 IT)</span><span><b>위치</b>개발자 PC</span><span><b>예상</b>20분</span></p>
     <p class="aim"><b>목표</b> 개발자 PC 가 <b>사내 LiteLLM 주소와 자기 가상 키</b>만으로 8개 모델을 쓰게 합니다. GitHub 로그인도, Copilot 토큰도, 브리지 키도 필요 없고 <b>가지고 있어서도 안 됩니다.</b> 설정은 JSON 파일 하나로, 가상 키는 개발자별 <b>키 도우미(<code>apiKeyHelper</code>)</b>로 따로 둡니다.</p>
@@ -1118,8 +1118,8 @@ printf '#!/bin/sh\ncat "$HOME/.config/claude-gateway/litellm-key"\n' &gt; ~/.con
     ]
   }
 }</code></pre></div>
-    <div class="callout warn"><b class="t">압축 창 <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code> — 180000 이 필요합니다. 200000 은 안전하지 않습니다</b>
-      <p>Claude Code 는 모르는 모델 이름의 컨텍스트 창을 1,000,000 토큰으로 가정합니다(시험에서 8개 별칭 모두 1,000,000). 수정하지 않은 브리지의 입력 한도는 가장 낮은 모델이 200,000 입니다. 180000 이면 Claude Code 가 <i>직전 응답 토큰 + 새 입력 추정치</i> 가 창 − 33,000 에 이르는 약 147,000 토큰에서 압축하므로, 브리지가 이어 가는 대화를 거절하는 160,000(한도의 80%) 아래에 머뭅니다. 200000 은 도구를 쓰는 대화에서 거절이 먼저 납니다. 이 변수는 <code>modelSettings</code> 의 별칭별 <code>autoCompactWindow</code> 보다 우선합니다.</p></div>
+    <div class="callout warn"><b class="t">압축 창 <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code> — 180000 으로 둡니다</b>
+      <p>Claude Code 는 모르는 모델 이름의 컨텍스트 창을 1,000,000 토큰으로 가정합니다(시험에서 8개 별칭 모두 1,000,000). 이 변수가 없으면 약 967,000 토큰이 될 때까지 압축하지 않는데, 브리지는 세션을 이어 가는 요청이 한도의 80% 를 넘으면 거절합니다(가장 낮은 한도 872,000 의 80% 는 697,600 이고 Luna 에서 697,513 토큰은 허용 · 698,887 토큰은 거절됐습니다). 180000 이면 Claude Code 가 <i>직전 응답 토큰 + 새 입력 추정치</i> 가 창 − 33,000 에 이르는 약 147,000 토큰에서 압축하므로 그 거절 지점보다 한참 아래이고, GPT 요청도 272K 요금 경계(위 요금 상자) 아래에 머뭅니다. 이 변수는 <code>modelSettings</code> 의 별칭별 <code>autoCompactWindow</code> 보다 우선합니다. 값을 키우면 대화가 길어져 요금 구간(GPT 272K · Haiku 5.5 100K)을 넘으니, 키우기 전에 요금 상자를 읽으세요.</p></div>
     <div class="code"><span class="label">개발자 PC 터미널 — 한 대에서 먼저 시험 (설정 파일 경로를 지정해 실행). 8개 별칭을 한 번씩 호출</span><pre><code>for a in ghcp-gemini-4-carbon ghcp-gemini-4-hydrogen ghcp-gemini-4-neon ghcp-claude-sonnet-5.5 ghcp-claude-haiku-5.5 ghcp-gpt-6.2-sol ghcp-gpt-6.1-terra ghcp-gpt-6-luna; do
   printf '%-24s ' "$a"
   claude --model "$a" -p "Reply with exactly one word: OK" --output-format json 2&gt;/dev/null \
@@ -1227,7 +1227,7 @@ sudo journalctl -u copilot-bridge -o cat --since "5 minutes ago" | grep '"claude
           <tr><th scope="row">HTTP 400 <code>GitHub Copilot model "&lt;이름&gt;" is unavailable. Available adapter models: …</code></th><td>브리지에 없는 모델 ID(오타 · 계정에 없는 모델)입니다. 다른 모델로 바뀌어 답하지 않습니다.</td><td>모델의 <b>LiteLLM Model Name</b> 을 응답이 나열한 ID 로 고칩니다(<a href="#s7">STEP 7</a>).</td></tr>
           <tr><th scope="row">HTTP 429 — <code>retry-after: 60</code> 이 있음 / 없음</th><td>있으면 <b>LiteLLM 키의 분당 요청(RPM) 한도</b>입니다. 없으면 브리지가 돌려준 Copilot 쪽 429 로, LiteLLM 이 같은 요청을 3번(약 5초) 시도한 뒤 그대로 전달한 것입니다.</td><td>키 한도를 조정하거나 동시 요청을 줄입니다. 원인이 사라지면 다음 요청부터 정상이고, 계속되면 GitHub 에 한도를 묻습니다(<a href="#ops-terms">확인할 질문</a>).</td></tr>
           <tr><th scope="row">Claude Code 가 로그인을 요구하거나 <code>/status</code> 에 claude.ai 계정이 보임</th><td>가상 키 설정이 적용되지 않았습니다.</td><td>설정 파일이 읽히는지, <code>apiKeyHelper</code> 의 경로 · 실행 권한을 확인합니다(<a href="#s9">STEP 9</a>).</td></tr>
-          <tr><th scope="row">대화가 길어졌을 때 <code>prompt is too long: … at 200000 input tokens</code></th><td>브리지의 입력 한도를 넘었습니다. 보통 Claude Code 가 이 400 을 받고 <b>자동으로 압축해 이어 갑니다</b>(시험에서 실패 없음). 유일한 실패는 압축할 이전 대화가 없는 <b>첫 요청 하나가 너무 큰 경우</b>(한 번에 붙여 넣은 약 22만 토큰 이상)이고 <code>this conversation is a single exchange and cannot be compacted</code> 로 끝납니다.</td><td>입력을 줄여 나눠 보내거나 <code>/compact</code>. 압축 창은 <a href="#s9">STEP 9</a>.</td></tr>
+          <tr><th scope="row">대화가 길어졌을 때 <code>prompt is too long: … at 936000 input tokens</code></th><td>브리지의 입력 한도를 넘었습니다. 숫자는 그 모델의 한도이고 <a href="#models">지원 모델 표</a>와 같습니다. 압축 창 180000 이면 거의 나지 않습니다. 대화 중이면 Claude Code 가 이 400 을 받고 <b>자동으로 압축해 이어 갑니다</b>(한도 200,000 에서 시험, 실패 없음). 유일한 실패는 압축할 이전 대화가 없는 <b>첫 요청 하나가 한도를 넘는 경우</b>(Sonnet 5.5 에서 약 235만 자를 한 번에 붙여 넣은 경우)이고 <code>this conversation is a single exchange and cannot be compacted</code> 로 끝납니다.</td><td>입력을 줄여 나눠 보내거나 <code>/compact</code>. 압축 창은 <a href="#s9">STEP 9</a>.</td></tr>
           <tr><th scope="row">응답이 도중에 끊김 · <code>API Error: 499</code></th><td>브리지가 재시작되며 진행 중 요청을 즉시 중단했습니다. 응답 시작 전이면 499 이고 Claude Code 는 재시도하지 않습니다. 이미 흐르던 스트림은 HTTP 200 뒤 마지막 <code>error</code> 이벤트로 끝나고 Claude Code 가 재시도해 이어 갑니다.</td><td>재시작은 점검 시간에만 하고 다시 시도합니다.</td></tr>
           <tr><th scope="row">UI 로 등록한 모델이 사라짐 · 400 <code>Invalid model name passed in model=…</code></th><td><code>LITELLM_SALT_KEY</code> 나 마스터 키가 바뀌었습니다. readiness 는 정상입니다.</td><td><a href="#existing-salt">STEP 1 계속</a>의 빨간 상자(복구).</td></tr>
           <tr><th scope="row">GPT · Gemini 별칭에서 <code>[claude-code:unrecognized_model]</code></th><td>Claude Code 가 모르는 이름이라는 알림입니다.</td><td>정상입니다. 요청은 그 이름 그대로 나가고 결과에는 영향이 없습니다.</td></tr>
@@ -1290,7 +1290,7 @@ sudo journalctl -u copilot-bridge -o cat --since "5 minutes ago" | grep '"claude
     <h2><span class="step-no alt">참고</span> 검증 범위 — 무엇을 해 보았고, 무엇을 못 했는가</h2>
     <p class="goal">“직접 확인”은 <b>{{verify-date}}</b> 에 아래 환경에서 실행한 것입니다. 각 STEP 제목 옆의 표시(직접 확인 · 공식 문서 · 미검증)는 그 STEP 의 <b>주 경로</b>가 기대는 근거로 <a href="{{repo-web}}/blob/HEAD/guide/enterprise/evidence.json">evidence.json</a> 에서 계산되고, 그 밖의 근거는 문장 옆에 표시합니다.</p>
     <div class="stats">{{checks:summary}}</div>
-    <p><b>환경</b> — 모델 · 연결 · Claude Code 시험: {{workstation}}, Node {{node-version}}, {{sdk-package}} {{sdk-version}}(런타임 {{runtime-version}}), LiteLLM {{litellm-version}} + PostgreSQL {{postgres-version}}, Claude Code {{claude-version}}, 브리지 커밋 <a href="{{src-url}}/src/server.mjs">{{source-commit}}</a>(수정하지 않음). Linux · systemd · Docker 시험: {{linux-vm}} VM(Node {{linux-node-version}}, Docker {{docker-version}}, LiteLLM 공식 이미지 {{litellm-image-version}}). 값은 작성자의 Copilot 계정 1개 · 하루의 결과입니다.</p>
+    <p><b>환경</b> — 모델 · 연결 · Claude Code 시험: {{workstation}}, Node {{node-version}}, {{sdk-package}} {{sdk-version}}(런타임 {{runtime-version}}), LiteLLM {{litellm-version}} + PostgreSQL {{postgres-version}}, Claude Code {{claude-version}}, 브리지 커밋 <a href="{{src-url}}/src/server.mjs">{{source-commit}}</a>({{base-commit}} 과 브리지 소스(<code>src/</code>)가 입력 한도 변경 하나만 다릅니다). 시험의 대부분은 {{base-commit}} 에서 했고, 입력 한도가 영향을 주는 항목(8개 모델 호출 · effort · 입력 한도 · 요금 · Claude Code 시험)과 설치 명령(macOS)은 {{source-commit}} 에서 다시 했습니다. Linux VM 시험은 {{base-commit}} 에서만 했고, 항목마다 시험한 커밋은 evidence.json 에 적었습니다. Linux · systemd · Docker 시험: {{linux-vm}} VM(Node {{linux-node-version}}, Docker {{docker-version}}, LiteLLM 공식 이미지 {{litellm-image-version}}). 값은 작성자의 Copilot 계정 1개 · 하루의 결과입니다.</p>
     <h3>확인하지 못한 것</h3>
     {{checks:untested}}
     <p>이 가이드는 TLS · 리버스 프록시, Kubernetes, Windows 서버를 다루지 않습니다. 시험에서 Gemini 의 빈 응답은 보지 못했지만(750건) 원인과 빈도는 보장하지 않습니다.</p>

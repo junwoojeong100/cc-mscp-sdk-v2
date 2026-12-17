@@ -77,8 +77,8 @@ function validateEvidence() {
     if (check.status === "untested" && check.how) throw new Error(`${EVIDENCE}: check ${check.id} is untested, so it cannot say how it was checked`);
   }
   for (const model of evidence.catalog) {
-    if (!model.id || !model.alias || !Array.isArray(model.efforts) || !Number.isFinite(model.budgetDefault)) {
-      throw new Error(`${EVIDENCE}: catalog entry ${JSON.stringify(model.id)} needs an id, an alias, its efforts and the default input limit`);
+    if (!model.id || !model.alias || !Array.isArray(model.efforts) || !Number.isFinite(model.inputLimit)) {
+      throw new Error(`${EVIDENCE}: catalog entry ${JSON.stringify(model.id)} needs an id, an alias, its efforts and the input limit`);
     }
   }
   const pending = evidence.checks.filter((check) => check.status === "pending");
@@ -200,7 +200,7 @@ function modelRows() {
     return `<tr><th scope="row"><code>${esc(model.id)}</code></th>`
       + `<td><code>${esc(model.alias)}</code></td>`
       + `<td style="min-width:9.5em">${efforts}</td>`
-      + `<td class="num"><b>${number(model.budgetDefault)}</b></td></tr>`;
+      + `<td class="num"><b>${number(model.inputLimit)}</b></td></tr>`;
   }).join("");
 }
 
@@ -240,6 +240,7 @@ const replacements = {
   "litellm-image-version": () => environment.litellmImage,
   "source-commit": () => environment.sourceCommit.slice(0, 7),
   "source-commit-full": () => environment.sourceCommit,
+  "base-commit": () => environment.baseCommit.slice(0, 7),
   "src-url": () => `${REPO_WEB}/blob/${environment.sourceCommit}`,
   "repo-web": () => REPO_WEB,
   "repo-url": () => REPO_URL,

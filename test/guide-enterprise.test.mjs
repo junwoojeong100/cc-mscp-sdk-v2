@@ -150,7 +150,7 @@ test("enterprise guide: every chip is the weakest evidence it names, a TBD marke
 
 test("enterprise guide: the page shows the verification date, the versions and the counts of the evidence file", { skip }, () => {
   const { environment: env, verifiedOn, checks } = evidence;
-  for (const value of [verifiedOn, env.litellm, env.claudeCode, env.copilotSdk, env.linuxVm, env.docker, COMMIT.slice(0, 7)]) assert.ok(html.includes(value), `the page never says ${value}`);
+  for (const value of [verifiedOn, env.litellm, env.claudeCode, env.copilotSdk, env.linuxVm, env.docker, COMMIT.slice(0, 7), env.baseCommit.slice(0, 7)]) assert.ok(html.includes(value), `the page never says ${value}`);
   const count = (status) => checks.filter((check) => check.status === status).length;
   assert.ok(html.includes(`직접 확인 ${count("tested")}항목`) && html.includes(`<b>${count("untested")}</b><span>확인하지 못한 항목`), "the hero badge and the verification section show the counts");
 });
@@ -190,7 +190,7 @@ test("enterprise guide: it covers exactly the eight models, in the table and in 
   rows.forEach((row, index) => {
     const model = evidence.catalog[index];
     const efforts = [...row[3].matchAll(/>([a-z]+)<\/span>/g)].map((match) => match[1]);
-    assert.deepEqual([row[1], row[2], efforts, row[4]], [model.id, model.alias, model.efforts, model.budgetDefault.toLocaleString("en-US")]);
+    assert.deepEqual([row[1], row[2], efforts, row[4]], [model.id, model.alias, model.efforts, model.inputLimit.toLocaleString("en-US")]);
   });
   const blocks = codeBlocks();
   const aliases = Object.values(COVERED);
@@ -219,15 +219,17 @@ test("enterprise guide: it covers exactly the eight models, in the table and in 
 test("enterprise guide: the compaction window stays below the lowest limit, and the source agrees with the model rules the guide states", () => {
   const settings = JSON.parse(codeBlocks().find((block) => block.includes('"availableModels"')));
   const window = Number(settings.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW);
-  const lowest = Math.min(...evidence.catalog.map((model) => model.budgetDefault));
+  const lowest = Math.min(...evidence.catalog.map((model) => model.inputLimit));
   assert.equal(window, 180_000);
+  assert.equal(lowest, 872_000, "the lowest input limit of the eight models");
   assert.ok(window - 33_000 < 0.8 * lowest, "Claude Code compacts before the bridge refuses a continued session (80% of the lowest limit)");
-  assert.ok(200_000 - 33_000 >= 0.8 * lowest, "200000 is the value the guide calls unsafe");
+  assert.ok(html.includes((0.8 * lowest).toLocaleString("en-US")), "STEP 9 states the refusal point of the lowest limit");
   const available = ["auto", "claude-sonnet-5.5", "claude-haiku-5.5", "claude-sonnet-5", "gpt-6.2-sol", "gemini-4-hydrogen"];
   const resolve = (requested) => resolveCopilotModel({ requested, availableIds: available, preferredModel: "claude-sonnet-5" });
   for (const unknown of ["claude-opus-4-5", "foo-bar", "gemini-9-nonexistent"]) assert.throws(() => resolve(unknown), /unavailable/, `${unknown} is refused, not answered by another model`);
   const tier = (id) => sdkContextOptionsFor({ id, capabilities: { limits: { max_context_window_tokens: 1_000_000, max_prompt_tokens: 872_000, max_output_tokens: 128_000 } } }).contextTier;
-  assert.deepEqual(evidence.catalog.filter((model) => tier(model.id) === "long_context").map((model) => model.id), ["gpt-6-luna"], "only Luna asks for the long-context tier");
+  assert.deepEqual(evidence.catalog.filter((model) => tier(model.id) === "long_context").map((model) => model.id),
+    ["gemini-4-carbon", "gemini-4-neon", "claude-sonnet-5.5", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"], "the six models that ask for the long-context tier; hydrogen and haiku-5.5 reach 983,040 and 872,000 on the default tier");
 });
 
 test("enterprise guide: the variables, log events and exit behaviour it names are the bridge's", () => {
@@ -244,8 +246,15 @@ test("enterprise guide: the variables, log events and exit behaviour it names ar
   assert.match(read("src/server.mjs").match(/async function shutdown\(\) \{[\s\S]*?\n\}/)[0], /process\.exit\(0\)/, "SIGTERM ends the bridge with code 0, so the unit needs Restart=always");
 });
 
+test("enterprise guide: the pinned commit is in this history, so a customer's clone can check it out (a squash or rebase merge would drop it)", { skip: skipPinned }, () => {
+  assert.equal(git(["merge-base", "--is-ancestor", COMMIT, "HEAD"]).status, 0, `${COMMIT} is not an ancestor of HEAD: pin the merged commit in guide/enterprise/evidence.json and rebuild`);
+  assert.equal(git(["merge-base", "--is-ancestor", evidence.environment.baseCommit, COMMIT]).status, 0, "the tested base commit is an ancestor of the pinned commit");
+  const changed = git(["diff", "--name-only", evidence.environment.baseCommit, COMMIT, "--", "src"]).stdout.trim();
+  assert.equal(changed, "src/model-map.mjs", "the pinned commit differs from the base commit only in the model limits");
+});
+
 test("enterprise guide: every link into the source names the line the text is about, at the pinned commit", { skip: skipPinned }, () => {
-  const expected = { "package.json#L8": "20.19.0", "src/model-map.mjs#L50": "MODEL_CONTEXT_WINDOW_TOKENS", "src/server.mjs#L96": "ALLOW_NON_LOOPBACK", "src/server.mjs#L461": "bridge.turn_completed", "src/server.mjs#L540": "async function shutdown" };
+  const expected = { "package.json#L8": "20.19.0", "src/model-map.mjs#L52": "MODEL_CONTEXT_WINDOW_TOKENS", "src/server.mjs#L96": "ALLOW_NON_LOOPBACK", "src/server.mjs#L461": "bridge.turn_completed", "src/server.mjs#L540": "async function shutdown" };
   const links = [...template.matchAll(/\{\{src-url\}\}\/([A-Za-z0-9_./-]+?)#L(\d+)"/g)];
   assert.deepEqual(links.map((match) => `${match[1]}#L${match[2]}`).sort(), Object.keys(expected).sort(), "say what each linked line must contain");
   for (const [, file, line] of links) {
