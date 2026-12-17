@@ -1,0 +1,40 @@
+{
+  "file": "guide-enterprise.mp4",
+  "chapters": [
+    {
+      "t": 0,
+      "label": "구조 · 3분 요약",
+      "target": "summary"
+    },
+    {
+      "t": 9.5,
+      "label": "STEP 1 사전 점검",
+      "target": "s1"
+    },
+    {
+      "t": 50.6,
+      "label": "STEP 2–5 브리지 설치 · 서비스 · 단독 점검",
+      "target": "s2"
+    },
+    {
+      "t": 171.9,
+      "label": "STEP 7 UI 에서 모델 8개 등록",
+      "target": "s7"
+    },
+    {
+      "t": 260.2,
+      "label": "STEP 8 헤더 전달 · 개발자 키",
+      "target": "s8"
+    },
+    {
+      "t": 303.7,
+      "label": "STEP 9–10 Claude Code 설정 · 종단 검증",
+      "target": "s9"
+    },
+    {
+      "t": 402.3,
+      "label": "마무리 · 검증 범위",
+      "target": "verified"
+    }
+  ]
+}

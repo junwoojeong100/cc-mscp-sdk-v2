@@ -16,6 +16,8 @@ Use **Direct SDK** (recommended) with your own Copilot account and your organiza
 
 Prefer screenshots and a recorded walkthrough? Open the step-by-step guides straight in your browser: [① Direct SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_EN.html) and [② through LiteLLM](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_EN.html). Each is one HTML page with a sibling MP4, served from GitHub Pages; the sources live in [`docs/hands-on/`](docs/hands-on/). Korean versions: [① Direct SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_KO.html) · [② through LiteLLM](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_KO.html).
 
+Company rollout guide (Korean): [overview](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/) · [step-by-step guide](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) — for a platform team that serves its developers through an existing LiteLLM gateway, with the bridge on the same VM.
+
 ## Quick start (Direct SDK)
 
 ### Requirements

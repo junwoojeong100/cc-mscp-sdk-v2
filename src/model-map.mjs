@@ -47,6 +47,8 @@ const CLAUDE_CODE_BUILT_IN_MODELS = new Set([
 // The Claude entries are needed as much as the GPT ones: behind a gateway
 // Claude Code gives a bare `claude-opus-5-5` 200K, and the SDK's default tier
 // caps Opus 5.5 and Sonnet 5 at 200K no matter which window Claude Code assumes.
+// It also caps Sonnet 5.5, Gemini 4 Carbon and Neon at 200K and GPT-6.2 Sol and
+// GPT-6.1 Terra at 272K, so those ask for the long tier too.
 const MODEL_CONTEXT_WINDOW_TOKENS = new Map([
   ...["sol", "terra", "luna"].map((variant) => [
     `gpt-5.6-${variant}`,
@@ -55,6 +57,11 @@ const MODEL_CONTEXT_WINDOW_TOKENS = new Map([
   ["gpt-6-astra", 1_050_000],
   ["gpt-6-sol", 1_000_000],
   ["gpt-6-luna", 1_000_000],
+  ["gpt-6.2-sol", 1_050_000],
+  ["gpt-6.1-terra", 1_000_000],
+  ["gemini-4-carbon", 1_000_000],
+  ["gemini-4-neon", 1_048_576],
+  ["claude-sonnet-5.5", ONE_MILLION_CONTEXT_TOKENS],
   ...["claude-opus-5.5", "claude-opus-5", "claude-opus-4.8", "claude-opus-4.7", "claude-sonnet-5"]
     .map((id) => [id, ONE_MILLION_CONTEXT_TOKENS]),
 ]);

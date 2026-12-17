@@ -327,7 +327,8 @@ Claude Code의 MCP 서버는 별개입니다. Claude Code가 직접 시작하고
 Claude Code는 모델 ID로 컨텍스트 창 크기를 정하고, 게이트웨이 뒤에서는 접미어 없는
 Claude ID에 200K를 줍니다. 그래서 런처는 브리지가 창이 1M 이상이라고 아는 모든
 모델에 `[1m]`을 붙입니다. Opus 5.5, Sonnet 5, GPT-6 모델 세 개가 여기에 해당합니다.
-명시적으로 고른 경우에는 GPT-5.6 Sol, Terra, Luna와 Claude Opus 5, 4.8, 4.7도
+명시적으로 고른 경우에는 GPT-5.6 Sol, Terra, Luna, Claude Opus 5, 4.8, 4.7,
+Claude Sonnet 5.5, GPT-6.2 Sol, GPT-6.1 Terra, Gemini 4 Carbon과 Neon도
 해당합니다. Haiku 4.5에는 이 표시를 붙이지 않으므로 Claude Code 자체의 200K 창을
 유지합니다. 실행 설정은 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`를 비우므로 창은 고른 모델을
 따릅니다. 1M 행에서 Haiku로 돌아가면 200K로 돌아옵니다. Claude Code의 자동 압축과
