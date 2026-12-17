@@ -39,9 +39,11 @@ const availableIds = [
 const PRIMARY_GPT_MODELS = ["gpt-6-astra", "gpt-6-sol", "gpt-6-luna"];
 const RETAINED_GPT_56_MODELS = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"];
 const MILLION_CLAUDE_MODELS = ["claude-opus-5.5", "claude-sonnet-5"];
+// Models whose default tier is far below their catalogue window (200K or 272K), so they ask for the long tier.
+const LONG_TIER_GATEWAY_MODELS = ["claude-sonnet-5.5", "gpt-6.2-sol", "gpt-6.1-terra", "gemini-4-carbon", "gemini-4-neon"];
 
 test("1M primaries and retained GPT-5.6 models opt into SDK long context using only advertised numeric limits", () => {
-  for (const id of [...PRIMARY_GPT_MODELS, ...RETAINED_GPT_56_MODELS, ...MILLION_CLAUDE_MODELS]) {
+  for (const id of [...PRIMARY_GPT_MODELS, ...RETAINED_GPT_56_MODELS, ...MILLION_CLAUDE_MODELS, ...LONG_TIER_GATEWAY_MODELS]) {
     const limits = { max_context_window_tokens: 1178000, max_prompt_tokens: 1050000, max_output_tokens: 128000 };
     assert.deepEqual(sdkContextOptionsFor({ id, capabilities: { limits: { ...limits, unrelated: "not-forwarded" } } }), {
       contextTier: "long_context", modelCapabilities: { limits },
@@ -221,6 +223,10 @@ test("lists every visible Copilot model once", () => {
   assert.equal(contextWindowTokensFor("gpt-6-sol"), 1_000_000);
   assert.equal(contextWindowTokensFor("github-copilot/claude-gpt-6-luna"), 1_000_000);
   assert.equal(contextWindowTokensFor("claude-sonnet-5"), 1_000_000);
+  assert.equal(contextWindowTokensFor("claude-sonnet-5.5"), 1_000_000);
+  assert.equal(contextWindowTokensFor("gpt-6.2-sol"), 1_050_000);
+  assert.equal(contextWindowTokensFor("gpt-6.1-terra"), 1_000_000);
+  assert.equal(contextWindowTokensFor("gemini-4-neon"), 1_048_576);
   assert.equal(contextWindowTokensFor("claude-haiku-4.5"), null);
 });
 

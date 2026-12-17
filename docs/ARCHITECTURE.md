@@ -356,8 +356,9 @@ tokens. `?all=true` and `ghcp-models` list the whole catalogue.
 Claude Code sizes its window from the model ID, and behind a gateway it gives a
 bare Claude ID 200K. The launcher therefore adds `[1m]` to every model the
 bridge knows to have a window of at least 1M: Opus 5.5, Sonnet 5 and the three
-GPT-6 models, and, when selected explicitly, GPT-5.6 Sol, Terra and Luna and
-Claude Opus 5, 4.8 and 4.7. Haiku 4.5 gets no hint and keeps Claude Code's own
+GPT-6 models, and, when selected explicitly, GPT-5.6 Sol, Terra and Luna,
+Claude Opus 5, 4.8 and 4.7, Claude Sonnet 5.5, GPT-6.2 Sol, GPT-6.1 Terra and
+Gemini 4 Carbon and Neon. Haiku 4.5 gets no hint and keeps Claude Code's own
 200K window. The launch settings clear `CLAUDE_CODE_MAX_CONTEXT_TOKENS`, so the
 window follows the selected model: switching from a 1M row back to Haiku
 restores 200K. Claude Code's auto-compaction and any smaller window a user sets
