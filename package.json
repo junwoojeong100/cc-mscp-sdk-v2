@@ -27,7 +27,8 @@
     "verify": "node scripts/verify/run.mjs",
     "verify:plan": "node scripts/verify/run.mjs --dry-run",
     "verify:report": "node scripts/verify/report.mjs",
-    "verify:doc": "node scripts/verify/report.mjs --write-docs"
+    "verify:doc": "node scripts/verify/report.mjs --write-docs",
+    "guide:enterprise": "node scripts/build-enterprise-guide.mjs"
   },
   "dependencies": {
     "@microsoft/copilot-sdk": "2.0.0",

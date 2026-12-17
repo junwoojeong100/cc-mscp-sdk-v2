@@ -1,0 +1,391 @@
+{
+  "guide": "enterprise",
+  "verifiedOn": "2026-12-17",
+  "environment": {
+    "workstation": "macOS (Apple Silicon)",
+    "node": "v22.16.0",
+    "copilotSdkPackage": "@microsoft/copilot-sdk",
+    "copilotSdk": "2.0.0",
+    "copilotRuntime": "1.0.113",
+    "litellm": "1.113.0",
+    "postgres": "16.2",
+    "claudeCode": "2.1.340",
+    "sourceCommit": "c79e3fc00dffc504b831e68815dae29856c5adc1",
+    "linuxVm": "aarch64 Ubuntu 22.04.5 · 24.04.5",
+    "linuxNode": "v22.24.0",
+    "linuxNpm": "10.9.9",
+    "docker": "29.1.3 (Ubuntu docker.io)",
+    "litellmImage": "v1.114.0 (ghcr.io/berriai/litellm:main-stable)"
+  },
+  "catalog": [
+    {
+      "id": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "alias": "ghcp-gemini-4-carbon",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "budgetDefault": 200000
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "alias": "ghcp-gemini-4-hydrogen",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "budgetDefault": 983040
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "alias": "ghcp-gemini-4-neon",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "budgetDefault": 200000
+    },
+    {
+      "id": "claude-sonnet-5.5",
+      "name": "Claude Sonnet 5.5",
+      "alias": "ghcp-claude-sonnet-5.5",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "budgetDefault": 200000
+    },
+    {
+      "id": "claude-haiku-5.5",
+      "name": "Claude Haiku 5.5",
+      "alias": "ghcp-claude-haiku-5.5",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "budgetDefault": 872000
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "alias": "ghcp-gpt-6.2-sol",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "budgetDefault": 272000
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "alias": "ghcp-gpt-6.1-terra",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "budgetDefault": 272000
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "alias": "ghcp-gpt-6-luna",
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "budgetDefault": 872000
+    }
+  ],
+  "checks": [
+    {
+      "id": "bridge-models",
+      "area": "브리지",
+      "status": "tested",
+      "text": "수정하지 않은 브리지가 Copilot 의 8개 모델(`gemini-4-carbon` · `gemini-4-hydrogen` · `gemini-4-neon` · `claude-sonnet-5.5` · `claude-haiku-5.5` · `gpt-6.2-sol` · `gpt-6.1-terra` · `gpt-6-luna`)을 정확한 ID 로 호출한다. 비스트리밍과 스트리밍 요청 모두 HTTP 200 이고 답은 `OK`, `stop_reason` 은 `end_turn`, 스트림은 `message_stop` 으로 끝났으며 요청한 모델과 서빙 모델이 8개 모두 같다. 카탈로그 ID 가 아닌 이름의 처리: 대시 표기 `claude-haiku-5-5`, 날짜가 붙은 `claude-haiku-5-5-20260101`, `claude-sonnet-5-5`, 컨텍스트 접미사가 붙은 `claude-haiku-5.5[1m]` 는 점 표기 ID 로 풀려 HTTP 200 으로 그 모델이 답한다. 계정에 없는 `claude-opus-4-5` · `gemini-4-haiku` · `foo-bar` · `gpt-9-nonexistent` · `gemini-9-nonexistent` 는 HTTP 400 `invalid_request_error` 로 거절되며(메시지가 사용 가능한 ID 를 나열) 다른 계열 모델로 대체되지 않는다. 낱말만 쓰면 `sonnet` 은 `claude-sonnet-5`(5.5 가 아님), `haiku` 는 `claude-haiku-4.5`(GitHub 가 지원 중단을 공지한 모델)로 풀리고 `opus` 는 400(계정에 Opus 없음), `default` 는 `GHCP_MODEL`(기본 `claude-sonnet-5`)로 풀린다. `/v1/models` 는 Claude Code 에 이미 내장된 모델을 뺀 주력 모델 중 계정에 있는 것만 나열한다(시험 계정: `github-copilot/claude-gpt-6-sol[1m]` · `github-copilot/claude-gpt-6-luna[1m]`). `/v1/models?all=true` 는 계정 카탈로그 전체 21개 ID 를 돌려준다. 키가 없으면 401, `Authorization: Bearer <키>` 는 200, 틀린 `x-api-key` 는 401 이다. `/health` 는 키 없이 200 으로 답하고 `preferredModel` 이 `claude-sonnet-5` 로 보인다. 원본 브리지에 Gemini 3개 각 100건(동시 4, 요청마다 다른 세션 ID, 프롬프트 'Reply with exactly one word: OK', 비스트리밍)을 보냈을 때 빈 답(HTTP 200 · 빈 텍스트 · output_tokens 0)은 0건, 다른 실패도 0건이었다. `COPILOT_CLI_ENABLED_FEATURE_FLAGS=STREAM_INTERRUPTION_RECOVERY` 를 환경 변수로만 준 두 번째 브리지(코드 변경 없음)에서도 각 100건 모두 정상이어서(0건) 플래그 효과는 판단할 수 없다(두 조건을 25건씩 번갈아 실행). Haiku 5.5 · GPT 6 luna 각 30건과 Gemini 스트리밍 각 30건도 0건이었고 브리지 로그에도 `outputTokens: 0` 턴과 `bridge.request_failed` 가 없었다. 빈 답이 한 번도 나오지 않아 빈 답이 클라이언트에 어떻게 보이는지는 관찰하지 못했다.",
+      "how": "검증 스크립트로 브리지에 /v1/messages 를 직접 호출(모델당 비스트리밍 · 스트리밍 각 1회)하고, 관찰 모드(BRIDGE_VERIFY_OBSERVE=1) 로그의 requestedModel · model · servedModels 를 대조; 검증 스크립트로 이름만 바꿔 /v1/messages 를 보내고 응답 상태와 서빙 모델을 대조. 소스는 model-map.mjs 의 resolveCopilotModel 이고 브리지의 단위 테스트(does not silently replace an explicit unavailable model)가 같은 동작을 고정한다; 검증 스크립트와 curl 로 각 경로를 호출; 작업 트리 브리지 2개(평범한 환경 · 플래그 환경 변수)에 직접 호출 750건(두 조건을 25건씩 번갈아), 응답을 200 · 빈 텍스트 · output_tokens 로 분류하고 브리지 로그의 outputTokens 0 · request_failed 와 대조, gemini 포크 소스와 SDK 소스 · 런타임 바이너리 문자열 확인"
+    },
+    {
+      "id": "bridge-hardening",
+      "area": "브리지",
+      "status": "tested",
+      "text": "브리지는 `BRIDGE_API_KEY` 가 없거나 비어 있으면 `Error: BRIDGE_API_KEY is required.` 로 종료 코드 1 로 약 0.1초 만에 끝난다. `HOST=0.0.0.0` 은 `ALLOW_NON_LOOPBACK=1` 없이는 `Error: The bridge only binds to loopback unless ALLOW_NON_LOOPBACK=1 is set.` 로 종료 코드 1 이다(키 검사보다 먼저 확인하므로 둘 다 빠져도 이 메시지가 나온다). `ALLOW_NON_LOOPBACK=1` 을 주면 모든 인터페이스(`*:포트`)에 열리고 `bridge.started` 의 address 가 `http://0.0.0.0:포트` 가 된다. `/health` 는 키 없이(틀린 키여도) 200 이고 일반 실행에서는 `timeouts` 필드가 없다(`BRIDGE_VERIFY_OBSERVE=1` 일 때만 나온다). `/v1/messages` 는 `x-api-key` 와 `Authorization: Bearer` 둘 다 200, 키가 없거나 틀리거나 비어 있으면 401 `{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"Invalid bridge credential.\"}}` 이다(`count_tokens` · `/v1/models` 도 같은 401). 소스의 `BRIDGE_ALLOW_UNAUTHENTICATED=1` 을 주면 키 없이 시작해 누구에게나 200 을 주므로 설정하면 안 된다.",
+      "how": "작업 트리의 `node src/server.mjs` 를 깨끗한 환경에서 환경 변수 조합별로 실행해 종료 코드 · stderr 를 기록, 0.0.0.0 로 연 브리지를 lsof 로 확인한 뒤 바로 종료, 루프백 브리지에 헤더 변형별 요청"
+    },
+    {
+      "id": "bridge-exit-code",
+      "area": "브리지",
+      "status": "tested",
+      "text": "브리지는 SIGTERM · SIGINT 를 받으면 진행 중인 요청이 없을 때 10~28 ms 안에 종료 코드 0 으로 끝나고, 런타임 자식 프로세스도 함께 사라진다(각 5회, 요청 뒤 2회 포함). SIGKILL 은 종료 코드 없이 신호로 끝나며 런타임 자식은 3초 안에 스스로 종료했다. 시작 실패(키 없음 · 바인드 거부 · 인증 없음)는 종료 코드 1 이다. 런타임을 SIGSTOP 으로 멈춘 채 SIGTERM 을 보내면 약 40초 뒤 종료 코드 0 으로 끝났다(`bridge.shutdown_forced` 는 나오지 않음).",
+      "how": "브리지를 시작해 SIGTERM · SIGINT · SIGKILL 을 보내고 종료 코드 · 신호 · 소요 시간과 자식 프로세스 생존 여부를 기록, 런타임 자식을 SIGSTOP 한 뒤 SIGTERM"
+    },
+    {
+      "id": "bridge-errors",
+      "area": "성능 · 장애",
+      "status": "tested",
+      "text": "LiteLLM 별칭에 저장한 브리지 키가 틀리면 첫 호출은 HTTP 401 `authentication_error`, 본문 `litellm.AuthenticationError: AnthropicException - {…\"message\":\"Invalid bridge credential.\"}` 이고, 이어서 5초 동안은 LiteLLM 쿨다운 때문에 HTTP 429 `rate_limit_error` `No deployments available for selected model, Try again in 5 seconds. All deployments for selected model are in cooldown…` 이 나온다(6.5초 뒤 다시 401). `count_tokens` 를 쿨다운이 아닌 첫 호출로 보내면 401 `Invalid bridge credential.` 이지만 쿨다운 중에는 200 `litellm_count_source: local_estimate` 라 브리지 키 확인용으로 쓸 수 없다. 브리지 주소에 연결할 수 없으면 HTTP 500 `api_error` `litellm.InternalServerError: AnthropicException - Cannot connect to host 127.0.0.1:포트 ssl:<ssl.SSLContext object …> [Connect call failed (…)]`, 4.4~5.1초(3번 시도, 쿨다운 없음). Copilot 에 없는 모델 이름은 브리지 직접 호출도 LiteLLM 경유도 HTTP 400 `invalid_request_error` `GitHub Copilot model \"이름\" is unavailable. Available adapter models: …` 이고 즉시 나온다(LiteLLM 경유는 `litellm.BadRequestError: AnthropicException - …` 로 감싸짐). 별칭으로 등록되지 않은 이름은 403 `permission_error`(`key_model_access_denied`)다. 브리지가 429(`rate_limit_error`)를 돌려주면 LiteLLM 은 같은 요청을 3번(최초 1 + 재시도 2) 시도한 뒤 클라이언트에 HTTP 429 를 준다(4.6~5.4초, `retry-after` 헤더 없음). 브리지가 529(`overloaded_error`)를 돌려줄 때도 3번 시도한 뒤 HTTP 529 를 준다(4.3~5.7초, retry-after 없음). 오류 주입이 끝나면 다음 요청부터 바로 200 이다. 스트리밍 요청도 스트림이 시작되기 전에 실패하므로 같은 JSON 오류다. 이 시험용 주입은 도구를 선언한 요청에만 적용된다. 이 두 오류에서는 LiteLLM 쿨다운이 걸리지 않았다. 브리지에 SIGTERM 을 보내면 진행 중인 요청을 기다리지 않고 0.02~0.09초 안에 중단하고 종료 코드 0 으로 끝난다. 브리지에 직접 호출하면: 첫 글자가 나가기 전(스트리밍 · 비스트리밍)에는 HTTP 499 `{\"type\":\"error\",\"error\":{\"type\":\"client_closed_request\",\"message\":\"The client closed the request.\"}}`, 이미 흐르던 스트림은 HTTP 200 에서 `message_stop` 없이 연결이 끊긴다(클라이언트 `terminated`). 브리지 로그는 모두 `bridge.request_failed` status 499 errorType client_closed_request(응답을 시작했으면 headersSent true). LiteLLM 경유: 응답 시작 전이면 클라이언트도 HTTP 499(본문은 `litellm.BadRequestError: AnthropicException - …client_closed_request…`), 이미 흐르던 스트림은 HTTP 200 에 마지막 `event: error`(`api_error`, `Response payload is not completed: <TransferEncodingError…>`)이며 `message_stop` 이 없다. 내려가 있는 동안의 새 요청은 4.1~5.5초 뒤 HTTP 500 `litellm.InternalServerError: AnthropicException - Cannot connect to host 127.0.0.1:포트 …`(LiteLLM 이 3번 시도). 브리지를 같은 포트에 다시 띄우고(준비 2.0~2.3초) LiteLLM 은 건드리지 않았을 때 준비 직후 첫 요청이 3번 모두 200(0.67~0.94초)이었다. 따라서 `HTTP 499` 는 응답 시작 전에만 나온다. 실제 Claude Code(`-p`, 500단어 답, LiteLLM 경유)로 브리지를 재시작해 보았다. 글자가 흐르는 도중 SIGTERM 하고 약 6초 뒤 브리지를 다시 올린 경우 Claude Code 가 재시도해 종료 코드 0 으로 끝났다(38.2초, 500단어). 첫 글자 전에 SIGTERM 한 경우는 재시도하지 않고 0.7초 만에 종료 코드 1 `API Error: 499 litellm.BadRequestError: AnthropicException - …client_closed_request…` 로 끝났다. 브리지가 내려가 있는 채로 시작해 10초 뒤 올라온 경우는 LiteLLM 이 500 을 두 번 돌려준 뒤 재시도로 성공했다(종료 코드 0, 40.0초). 각 경우 1회 시험이다.",
+      "how": "LiteLLM 임시 별칭(POST /model/new: 틀린 브리지 키 · 닫힌 포트 4169 · 존재하지 않는 Copilot 모델 ID)에 시험용 가상 키로 일반 · 스트리밍 · count_tokens 요청, 쿨다운 전후 간격을 바꿔 반복; `BRIDGE_TEST_FAULTS=rate_limit:12` · `overloaded:12`(및 :3 스트리밍) 브리지를 LiteLLM 임시 별칭 뒤에 두고 도구 선언 요청을 연속 · 6초 간격으로 전송, 브리지 로그의 `bridge.test_fault_injected` 로 시도 횟수 계산; 작업 트리 브리지에 haiku 400단어 요청을 보내고 세 시점(3번째 델타 뒤 · 300ms 뒤 · 비스트리밍 1.5초 뒤)에 SIGTERM, 직접 호출과 LiteLLM 임시 별칭(POST /model/new 로 만든 시험용)으로 각각 확인, 내려간 동안 요청 3건, 같은 포트로 재시작 후 즉시 요청; Claude Code 2.1.340 `claude -p` 를 LiteLLM 임시 별칭으로 실행하면서 브리지에 SIGTERM 후 재시작(시점 3종), 종료 코드 · 소요 · 브리지 로그 · LiteLLM 상태 코드 기록"
+    },
+    {
+      "id": "auth-fallthrough",
+      "area": "인증",
+      "status": "tested",
+      "text": "비어 있는 `COPILOT_HOME` 에서 `COPILOT_GITHUB_TOKEN` · `GH_TOKEN` · `GITHUB_TOKEN` 각각 단독으로 인증된다(authType `env`). 우선순위는 `COPILOT_GITHUB_TOKEN` → `GH_TOKEN` → `GITHUB_TOKEN` 이지만 무효한 값을 건너뛰는 것은 `COPILOT_GITHUB_TOKEN` 뿐이다: 무효한 `COPILOT_GITHUB_TOKEN` + 유효한 `GH_TOKEN`(또는 `GITHUB_TOKEN`)은 인증되지만, 무효한 `GH_TOKEN` + 유효한 `GITHUB_TOKEN` 은 3번 모두 인증되지 않았다(`gh` 를 PATH 에서 빼도 같음). 환경 변수 토큰을 쓸 수 없으면 런타임은 서비스 계정의 `gh` CLI 로그인으로 조용히 인증된다(authType `gh-cli`, 이 PC 에서는 토큰의 계정과 다른 계정으로 인증됨). `gh` 가 PATH 에 없고 유효한 토큰도 없으면 브리지는 시작 직후 `ResponseError: Request models.list failed with message: Not authenticated. Please authenticate first.` 로 종료 코드 1 이다(0.1~1.1초). 시험한 토큰은 OAuth(`gho_`) 1종뿐이며 PAT · 앱 설치 토큰은 확인하지 않았다.",
+      "how": "비어 있는 COPILOT_HOME 과 깨끗한 환경에서 임시 시험 스크립트(createCopilotClient + getAuthStatus, 저장소에 포함하지 않음) 를 변수 조합 20여 가지로 실행, 유효 토큰은 gh auth token, 무효 토큰은 임의의 gho_ 형식 문자열, 브리지 자체도 4가지 조합으로 시작"
+    },
+    {
+      "id": "data-session-state",
+      "area": "보안 · 데이터",
+      "status": "tested",
+      "text": "프롬프트 · 시스템 프롬프트 · 답 · 도구 결과는 `COPILOT_HOME/session-state/<세션>/events.jsonl` 에 평문 JSON 줄로 저장된다(파일 0600, 폴더 0755). 브리지를 정상 종료(SIGTERM)해도 남고 파일 끝에 `session.shutdown` 이 붙는다. 이력이 갈라져 상태를 다시 만들 때는 이전 세션 폴더가 지워지지만 오래된 폴더를 주기적으로 지우는 기능은 소스에 없다. 브리지 로그(stdout · stderr)에는 기본, `BRIDGE_VERIFY_OBSERVE=1`, `LOG_LEVEL=info`, `LOG_LEVEL=debug` 모두에서 프롬프트 · 답 문구가 0건이었다. `COPILOT_HOME` 의 다른 파일(config.json 등)에도 없었다.",
+      "how": "시스템 · 사용자 · 답 · 도구 결과에 고유 표식 단어를 넣고 COPILOT_HOME 전체와 브리지 stdout · stderr 를 검색(정상 종료 전 · 후), 로그 수준 4가지"
+    },
+    {
+      "id": "install-prod",
+      "area": "설치 (Linux)",
+      "status": "tested",
+      "text": "서비스 계정으로 공개 저장소를 clone 하고 `git checkout --detach c79e3fc…` 뒤 `npm ci --omit=dev` 를 실행하면 패키지 12개가 설치된다(24.04 에서 5.6~6.8초, 22.04 에서 처음 42.7초 · 캐시가 있으면 10~16초). Linux(glibc)에서는 잠금 파일에 libc 항목이 없어 glibc 와 musl 런타임이 각각 198 MB 씩 함께 설치되어 `node_modules` 가 약 413 MB 이고(macOS 의 약 204 MB 와 다름) npm 캐시가 173 MB 늘어난다. musl 런타임을 지워도 브리지가 정상 동작하고(216 MB), `npm cache clean --force` 로 캐시는 44 KB 가 된다. `--libc=glibc` 는 걸러 주지 못하고, `npm ci --omit=optional` 은 koffi 가 `CMake does not seem to be available` 로 실패한다(플랫폼 패키지가 선택 의존성이기 때문). x64 런타임 패키지는 잠금 파일의 무결성과 일치하고 x86-64 ELF 이며 glibc 2.28 이상이 필요하다(실행은 하지 못함). Ubuntu 기본 저장소의 Node 는 22.04 에서 12.22.9, 24.04 에서 18.19.1 이라 요건(20.19 이상 또는 22.12 이상)에 못 미친다. nodejs.org 의 tarball 을 SHASUMS256.txt 로 확인해 `/usr/local` 에 풀면(v22.24.0, 다운로드 30 MB 1초 미만, 풀기 약 4~5초) `node` 가 `/usr/local/bin/node` 에 놓이고, NodeSource 저장소(`setup_22.x` 19초 + `apt-get install nodejs` 9초)는 `/usr/bin/node` 에 v22.24.0 을 설치한다. 틀린 해시는 `sha256sum -c` 에서 FAILED 로 멈춘다. aarch64 에서만 실행했고 x64 tarball 해시(d97f6cf3…)는 nodejs.org 의 값만 확인했다. Ubuntu 22.04.5(aarch64)에서 tarball Node 설치, 서비스 계정, `npm ci`, 환경 파일, 인증 확인, 유닛, health, `ss`, 8개 모델 16/16 호출, SIGTERM 뒤 10초 재시작, 정지 시 `status=0/SUCCESS`, Mac 에서의 4142 거절이 24.04 와 같게 동작했다. 차이는 apt 의 Node(12.22.9), 커널 5.15 · glibc 2.35(런타임 정상), systemd 249(`vendor preset` 문구, `systemd-analyze verify` 가 snapd 경고를 함께 출력), coreutils 8.32(`cp -n` 경고 없음), curl 7.81(`-H @-` 지원), Python 3.10.12, `jq` 없음 정도다. 24.04 의 coreutils 9.4 는 `cp -n` 에 무해한 경고(`use --update=none instead`)를 낸다.",
+      "how": "새 Ubuntu VM 에서 설치 시간 · du 측정, musl 디렉터리 삭제 뒤 모델 호출, `--libc` · `--omit=optional` 시도, `npm pack` 으로 x64 패키지의 무결성 · ELF 헤더 · glibc 심볼 버전 확인; Ubuntu 22.04.5 · 24.04.5(aarch64) 새 VM 에서 `apt-cache policy nodejs`, NodeSource 스크립트, tarball + `sha256sum -c`(맞는 해시 · 틀린 해시) 실행, 저장소 engines 와 대조; Ubuntu 22.04.5 새 VM 에서 같은 절차 실행(Docker 는 실행하지 않음)"
+    },
+    {
+      "id": "vl-systemd-unit",
+      "area": "설치 (Linux)",
+      "status": "tested",
+      "text": "가이드의 유닛(User=copilot-bridge, Restart=always, RestartSec=10, StartLimitBurst=5, NoNewPrivileges, PrivateTmp)이 Ubuntu 22.04 · 24.04 에서 `systemd-analyze verify` 를 통과하고 `enable --now` 로 기동한다(`bridge.started` 는 시작 1.5~2초 뒤, 자식으로 `copilot-runtime` 이 함께 뜸). `daemon-reload` 는 실행 중인 서비스의 PID 를 바꾸지 않는다. ExecStart 의 `node` 는 슬래시 없는 이름이면 systemd 249 이상에서 PATH 로 찾아지지만 `./node` 는 `Neither a valid executable name nor an absolute path` 로 거부된다. 샌드박스 옵션(ProtectSystem=strict · ReadWritePaths=/var/lib/copilot-bridge · ProtectHome=true · MemoryMax=1G)을 함께 넣어도 런타임 자식 프로세스까지 정상이고 8개 모델이 모두 200 이다(`systemd-analyze security` 8.7 → 8.3, PrivateDevices · ProtectKernel* · RestrictAddressFamilies 등을 더하면 6.3 MEDIUM). 쓰기 가능한 곳은 `/var/lib/copilot-bridge`(COPILOT_HOME 과 런타임의 `~/.cache/copilot`)와 `/tmp` 뿐이다. 메모리는 시작 직후 42 MB, 모델 8개 호출 뒤 최대 65 MB(MemoryMax 1G 안), 한가할 때 node 72 MiB + 런타임 96 MiB(RSS). `Restart=always` 는 `kill` 로 끝낸 브리지를 10초 뒤 다시 켠다(SIGTERM · `systemctl kill` · SIGKILL 모두 `activating (auto-restart)` → 10.2초 뒤 running, `NRestarts` +1, `/health` 200). `systemctl stop` 으로 멈춘 것은 다시 켜지 않는다. `Restart=on-failure` 는 종료 코드 0 인 SIGTERM 을 되살리지 않아 `inactive (dead)` 로 남고(25초 이상 확인) SIGKILL 만 되살린다. 시작 직후 종료(HOST=0.0.0.0 인데 ALLOW_NON_LOOPBACK 없음 → `Error: The bridge only binds to loopback unless ALLOW_NON_LOOPBACK=1 is set.`, 가짜 토큰 → `ResponseError: Request models.list failed with message: Not authenticated. Please authenticate first.`, 둘 다 status=1/FAILURE)는 52초 동안 5번 시작한 뒤 `Start request repeated too quickly` 로 failed 가 된다. 이 한도(300초에 5회)는 직접 한 `restart` 도 센다. 풀려면 `sudo systemctl reset-failed copilot-bridge`. enable 한 유닛은 재부팅 뒤 스스로 올라온다. `EADDRINUSE` · `BRIDGE_API_KEY is required.` 메시지도 가이드의 문구와 같다. 브리지는 SIGTERM 을 받으면 종료 코드 0 으로 끝난다. `systemctl stop` · `restart` · `systemctl kill -s SIGTERM` · `kill -TERM` 모두 `Deactivated successfully` 이고 `systemctl status` 에 `(code=exited, status=0/SUCCESS)` 로 보인다(`ExecMainCode=1 ExecMainStatus=0 Result=success`). 한가할 때 정지는 14~29 ms, 재시작은 약 0.16초이며 `copilot-runtime` 자식은 남지 않는다. SIGKILL 은 `Main process exited, code=killed, status=9/KILL` · `Failed with result 'signal'` 이다.",
+      "how": "Ubuntu 24.04 · 22.04 새 VM 에서 유닛 생성 · 기동, drop-in 으로 옵션 추가 뒤 8개 모델 호출과 journald 오류 검색, `nsenter` 로 서비스 마운트 네임스페이스에서 쓰기 시험, `systemd-analyze security`; 두 유닛 변형(Restart=always / drop-in 으로 on-failure)에서 SIGTERM · SIGKILL · `systemctl kill` · `stop` 후 `systemctl show` 와 journald 기록, 환경 파일 오류 주입, VM 재부팅 2회; Ubuntu 24.04 · 22.04 에서 `systemctl show -p ExecMainCode,ExecMainStatus,Result` 와 `journalctl -o short-precise` 기록"
+    },
+    {
+      "id": "vl-bridge-8models",
+      "area": "브리지 (Linux)",
+      "status": "tested",
+      "text": "Ubuntu 24.04 와 22.04 의 브리지(systemd 서비스)에 직접 8개 모델(gemini-4-carbon · gemini-4-hydrogen · gemini-4-neon · claude-sonnet-5.5 · claude-haiku-5.5 · gpt-6.2-sol · gpt-6.1-terra · gpt-6-luna)을 호출하면 각 VM 에서 16/16 이 HTTP 200 이고 응답의 모델이 요청한 ID 와 같으며 `end_turn | OK` 이다(0.6~1.5초, carbon 은 4.8~7.7초, 429 없음). `bridge.turn_completed`(requestedModel · model · servedModels)는 `BRIDGE_VERIFY_OBSERVE` 없이도 journald 에 남고, `journalctl` 집계와 어긋난 요청 찾기 명령이 그대로 동작한다(어긋남 0건). `BRIDGE_VERIFY_OBSERVE=1` 은 `bridge.verify_request` · `bridge.verify_model_state` · `bridge.verify_response` 이벤트와 `/health` 의 `timeouts` 만 더한다. 스트리밍은 message_start 가 0.9초, 델타 23개, message_stop 순으로 도착했다. 알 수 없는 이름 3개(foo-bar · gpt-9-nonexistent · claude-opus-4-5)는 모두 HTTP 400 이다. 기본 설정(HOST=127.0.0.1)에서 `sudo ss -ltnp | grep ':4142'` 는 `127.0.0.1:4142` 한 줄(node)이고 `lsof -nP -iTCP:4142 -sTCP:LISTEN` 도 같다. VM 자신의 다른 주소(192.168.x.x)로도 `Connection refused` 이고, Mac 에서 VM 주소의 22 는 닿지만 4142 는 `Could not connect to server` 로 실패한다. 대조 시험으로 HOST=0.0.0.0 + ALLOW_NON_LOOPBACK=1 이면 `ss` 에 `0.0.0.0:4142` 가 보이고 Mac 에서 `/health` 가 키 없이 200(`/v1/models` 는 401)이며, ufw 를 켜면(기본 incoming 거부) 시간 초과가 된다.",
+      "how": "가이드의 curl 반복문과 `-H @-` 변형, `journalctl -u copilot-bridge -o cat` 집계 · 불일치 찾기, 옵션 켠 상태와 끈 상태의 이벤트 비교; 새 VM(vzNAT 로 Mac 에서 닿는 주소)에서 `ss` · `lsof` 와 Mac 의 `curl`/`nc`, 0.0.0.0 바인딩 대조 시험"
+    },
+    {
+      "id": "vl-env-token",
+      "area": "인증 (Linux)",
+      "status": "tested",
+      "text": "환경 파일 `/etc/copilot-bridge/bridge.env` 를 root 소유 600(디렉터리 750)으로 두면 systemd 가 root 로 읽어 서비스 계정에 변수를 넘기고, 서비스 계정과 다른 사용자는 파일을 읽지 못한다. 브리지 키는 VM 안에서 `openssl rand -hex` 로 만들어 출력하지 않았고 Copilot 토큰은 표준 입력으로만 넣었다. `stty -echo; IFS= read -r T; stty echo` 입력은 bash 와 dash(`/bin/sh`)의 pty 에서 입력이 화면에 나타나지 않고 변수에 담겼다. 토큰과 키는 COPILOT_HOME · `~/.cache` · 유닛 폴더 · journald 전체 · `ps` 어디에도 남지 않았고 `/proc/<pid>/environ` 은 서비스 계정만 읽는다(0400). 서비스와 같은 환경에서 SDK 의 인증 상태 조회가 `{\"isAuthenticated\":true,\"authType\":\"env\"}` 와 모델 21개(8개 ID 포함)를 출력했다. 같은 VM 의 다른 사용자는 `curl -H \"x-api-key: …\"` 의 인자를 `ps` 로 볼 수 있지만 `-H @-` 는 보지 못한다. Ubuntu 기본값(/proc 에 hidepid 없음)에서 한 사용자가 `curl -H \"x-api-key: <값>\"` 으로 띄운 프로세스의 인자를 다른 일반 사용자가 `ps -eo user,args` 로 그대로 볼 수 있고, `printf 'x-api-key: %s\\n' \"$KEY\" | curl -H @- …` 는 인자에 `-H @-` 만 보인다(curl 7.81 · 8.5).",
+      "how": "새 VM 에서 파일 권한 · 읽기 시험, `script` 로 만든 pty 에서 프롬프트 실행, 토큰 · 키를 patterns-from-stdin 으로 디스크 · journald 에서 검색, 다른 계정에서 `ps` · `journalctl` 실행(가짜 키 사용); Ubuntu 22.04 에서 가짜 키로 두 방식의 curl 을 접속 불가 주소로 띄운 동안 다른 계정에서 `ps` 확인"
+    },
+    {
+      "id": "vl-docker-host-process",
+      "area": "컨테이너 (Linux)",
+      "status": "tested",
+      "text": "컨테이너 안의 `127.0.0.1:4142` 는 컨테이너 자신이라 `Failed to connect … Could not connect to server` 이고, 브리지가 127.0.0.1 에만 있으면 `--add-host=host.docker.internal:host-gateway`(→ 172.17.0.1)로도 닿지 않는다. Linux Docker Engine 에서 `host.docker.internal` 은 add-host 없이는 `Could not resolve host` 다. 가장 단순한 방법은 LiteLLM 컨테이너를 호스트 네트워크(`--network host`)로 실행하는 것으로, 브리지 설정(HOST=127.0.0.1, ALLOW_NON_LOOPBACK 없음)은 바꾸지 않아도 실제 LiteLLM 이미지(ghcr.io/berriai/litellm:main-stable = v1.114.0)에서 두 별칭이 HTTP 200 이다(컨테이너 안 python3 확인 명령도 200이고, ufw 를 켠 뒤에도 haiku 호출이 200 이다). 호스트 네트워크를 쓸 수 없는 구성은 브리지를 docker0 게이트웨이(172.17.0.1)에 바인딩하고(HOST + ALLOW_NON_LOOPBACK=1, 유닛에 After=docker.service + Wants=docker.service) ufw 로 Docker 서브넷만 허용하면 사용자 정의 네트워크의 LiteLLM 컨테이너가 `host.docker.internal:4142` 로 200 을 받고 VM 의 127.0.0.1 · 외부 주소 · Mac 에서는 거절된다. `Requires=docker.service` 는 docker 를 멈추면 브리지도 멈추고 docker 를 다시 켜도 돌아오지 않아 쓰지 않는다. 방화벽 없이 게이트웨이에 바인딩하면 같은 L2 의 다른 호스트가 `172.17.0.1/32` 경로를 추가해 접속할 수 있었다(모의 시험 200). 게이트웨이에 바인딩하기 전에 docker0 가 없으면 `EADDRNOTAVAIL: address not available 172.17.0.1:4142` 이고 Restart=always 가 10초 뒤 스스로 복구한다. Ubuntu 의 ufw 는 설치되어 있으나 꺼져 있다. `ufw allow 22/tcp` 뒤 `ufw --force enable` 하면 기본이 incoming 거부가 되고 컨테이너의 바깥 HTTPS 는 계속 되지만 컨테이너에서 호스트의 4142 로 가는 연결은 거절이 아니라 시간 초과가 된다. `sudo ufw allow from 172.16.0.0/12 to any port 4142 proto tcp` 는 모든 Docker 네트워크(기본 주소 풀 172.17~172.31)의 컨테이너를 허용하고 외부는 막으며, `ufw allow in on docker0 to 172.17.0.1 port 4142 proto tcp` 는 docker0 만 허용하므로 사용자 정의 네트워크는 `br-…` 인터페이스마다 규칙이 필요하다(네트워크를 다시 만들면 이름이 바뀜). ufw 규칙은 `ufw reload` 와 재부팅 뒤에도 유지되지만 `iptables` 로 넣은 규칙은 재부팅하면 사라진다(`netfilter-persistent` 없음). 컨테이너 포트 게시는 ufw 를 우회해 `-p 4143:8080` 이 ufw 기본 거부 상태에서도 Mac 에서 열리고 `ufw deny 4143/tcp` 로도 닫히지 않으며 `127.0.0.1:` 을 붙이거나 `DOCKER-USER` 체인에 DROP 을 넣어야 닫힌다. Ubuntu 24.04 의 iptables 는 nf_tables 백엔드(v1.8.10)다.",
+      "how": "Ubuntu 24.04 새 VM + Docker 29.1.3 에서 curl 컨테이너와 실제 LiteLLM 컨테이너로 바인딩 · 네트워크 조합별 호출, netns 로 외부 호스트 모의, docker 정지 · 재시작 · 재부팅; Ubuntu 24.04 + Docker 29.1.3 + ufw 0.36.2 에서 규칙 추가 · 삭제 전후로 컨테이너 · 외부 모의 호스트(netns) · Mac 에서 curl, `ufw reload` · 재부팅 2회, 게시 포트 시험"
+    },
+    {
+      "id": "model-effort",
+      "area": "모델 · 컨텍스트",
+      "status": "tested",
+      "text": "추론 강도(`output_config.effort`)를 브리지에 직접 보내 요청값 · 브리지 적용값 · 런타임 현재값을 대조했다. Claude(`sonnet-5.5` · `haiku-5.5`)와 GPT(`6.2-sol` · `6.1-terra` · `6-luna`)는 `low` · `medium` · `high` · `xhigh` · `max` 가 요청대로 적용된다. Gemini 3개는 `low` · `medium` · `high` 가 적용되고 `xhigh` · `max` 는 `high` 로 낮춰진다. `gpt-6-luna` 의 `none` 은 아직 시험하지 않았다.",
+      "how": "BRIDGE_VERIFY_OBSERVE=1 의 bridge.verify_model_state(requested · applied · current)를 모델별 low · medium · high · xhigh · max 로 대조(검증 스크립트)"
+    },
+    {
+      "id": "model-context",
+      "area": "모델 · 컨텍스트",
+      "status": "tested",
+      "text": "수정하지 않은 브리지가 적용하는 런타임 입력 한도: Gemini carbon 200,000 · hydrogen 983,040 · neon 200,000, Claude sonnet-5.5 200,000 · haiku-5.5 872,000, GPT 6.2-sol · 6.1-terra 272,000 · 6-luna 872,000. 긴 컨텍스트(`long_context`) 티어를 요청하는 모델은 `gpt-6-luna` 뿐이고(브리지의 `MODEL_CONTEXT_WINDOW_TOKENS` 에 있는 모델) 나머지는 기본 티어다. 카탈로그의 1,000,000 이상과 다르다.",
+      "how": "bridge.context_budget 로그의 tokenLimit · contextTier(BRIDGE_VERIFY_OBSERVE=1)와, 한도보다 훨씬 큰 요청(8 MB)이 돌려받는 500 메시지의 limit 값(큰 요청을 보내 거절 메시지를 읽는 시험 스크립트)이 모든 모델에서 같았다"
+    },
+    {
+      "id": "model-context-raise",
+      "area": "모델 · 컨텍스트",
+      "status": "tested",
+      "text": "입력 한도는 환경 변수나 모델 이름으로 바뀌지 않고, 브리지 코드의 `MODEL_CONTEXT_WINDOW_TOKENS` 목록에 모델 ID 를 더해야 올라간다. 수정하지 않은 브리지에서 `claude-sonnet-5.5[1m]` · `gemini-4-neon[1m]` 은 접미어가 떼어져 같은 모델로 처리되고 한도는 그대로 200,000(기본 티어), `gpt-6.2-sol[1m]` 도 272,000 이다. 브리지 소스에는 등급을 정하는 환경 변수가 없고 `MODEL_CONTEXT_WINDOW_TOKENS` 에 든 모델에만 `contextTier: \"long_context\"` 를 요청한다. 임시 복사본에서 이 목록에 8개 ID 를 더하면 런타임이 보고하는 한도가 carbon 936,000 · hydrogen 983,040 · neon 983,040 · sonnet-5.5 936,000 · haiku-5.5 872,000 · sol 922,000 · terra 872,000 · luna 872,000 이 된다. 모델마다 자기 최대값이라 모두 983,040 으로 맞출 수는 없고 8개 공통의 최대는 872,000 이다. 각 한도의 약 90~96%(모델이 보고한 입력 토큰 826,149~898,001) 크기의 요청이 8개 모델 모두 HTTP 200 으로 처리됐다. 수정하지 않은 브리지에서는 hydrogen · haiku-5.5 · luna 만 이 크기가 처리된다. Gemini 는 브리지가 토큰을 모델 보고보다 약 6% 많게 세므로 한도에 가까운 요청이 브리지에서 먼저 거절될 수 있다.",
+      "how": "임시 복사본(저장소는 수정하지 않음)에서 `MODEL_CONTEXT_WINDOW_TOKENS` 에 8개 ID 를 더해 브리지 두 개(수정하지 않은 것 · 복사본)를 띄우고 `bridge.context_budget` 로그의 tokenLimit · contextTier 를 읽었다. 모델마다 무작위 영어 단어로 채운 새 프롬프트(캐시 없음) 한 개를 한도의 약 96%(브리지 추정 기준)로 보냈고, 크기는 한도보다 큰 요청이 돌려받는 거절 메시지의 추정 토큰 수로 맞췄다. 모델 이름 접미어는 수정하지 않은 브리지에서 시험했다."
+    },
+    {
+      "id": "billing-measured",
+      "area": "정책 · 요금",
+      "status": "tested",
+      "text": "8개 모델 · 모든 구간에서 서버 보고 단가가 공식 가격표(Models and pricing, 2026-12-17)와 같았다(백만 토큰당, 입력 · 캐시 읽기 · 캐시 쓰기 · 출력). gpt-6.2-sol ≤272K $2.00 · $0.10 · $2.50 · $10.00 / 초과 $4.00 · $0.20 · $5.00 · $15.00, gpt-6.1-terra $1.00 · $0.05 · $1.25 · $5.00 / $2.00 · $0.10 · $2.50 · $7.50, gpt-6-luna $0.10 · $0.01 · $0.125 · $0.50 / $0.20 · $0.02 · $0.25 · $0.75, claude-haiku-5.5 ≤100K $0.10 · $0.01 · $0.125 · $0.50 / 초과 $0.50 · $0.05 · $0.625 · $2.50, claude-sonnet-5.5 $2.00 · $0.10 · $2.50 · $10.00, gemini-4-carbon $4.00 · $0.20 · 캐시 쓰기 없음 · $20.00, hydrogen $1.50 · $0.075 · 없음 · $7.50, neon $3.00 · $0.15 · 없음 · $15.00. 어느 단가도 공식 표와 다르지 않았다. 단가 구간은 요청 하나의 입력 토큰 전체로 정해지고 그 요청의 모든 토큰에 적용된다(경계를 넘은 부분만이 아니다). Sol 300,347 토큰 요청의 청구는 $1.501796 으로 전체를 높은 단가로 계산한 값과 같았고(경계까지만 낮은 단가로 계산하면 $0.821802, 전부 낮은 단가면 $0.750911), 경계를 1,891 토큰만 넘긴 273,891 토큰 요청($1.369516)도 전체가 높은 단가였다. Terra · Luna · Haiku 5.5(300,097 · 300,323 · 110,119 토큰)도 같았다. 경계 위치가 공식 표와 맞다. 기본 단가로 청구된 가장 큰 요청과 높은 단가로 청구된 가장 작은 요청: gpt-6.2-sol 269,814 · 273,891, gpt-6.1-terra 269,628 · 274,058, gpt-6-luna 269,453 · 275,126 (경계 272K), claude-haiku-5.5 98,714 · 101,249 (경계 100K). 경계는 ±1% 안에서 확인했고 272×1024 = 278,528 이나 102,400 같은 값은 배제된다. 높은 구간은 60만 토큰까지 같은 단가여서(Sol 599,112 · Terra 600,089 · Luna 599,396 · Haiku 5.5 599,273) 세 번째 구간은 없다. 경계는 캐시 읽기 토큰까지 센다. 같은 세션의 두 번째 턴에서 앞부분 95,092 토큰이 캐시 읽기이고 새로 붙은 것이 8,203 토큰뿐이어도 합계 103,295 > 100K 이므로 Haiku 5.5 의 모든 토큰 종류가 높은 단가(입력 $0.50 · 캐시 읽기 $0.05 · 캐시 쓰기 $0.625 · 출력 $2.50)로 청구돼 $0.009891 이었다(기본 단가였다면 $0.001978). Luna 는 캐시 읽기 261,827 + 새 토큰 17,986 = 279,813 토큰이 높은 단가(캐시 읽기 $0.02)로 청구돼 $0.009745 였다. 첫 턴(95,096 · 261,830 토큰)은 기본 단가였다. 즉 긴 대화는 경계를 넘는 순간부터 다음 압축까지 모든 턴이 높은 단가다. claude-sonnet-5.5 와 Gemini 4 3종은 구간이 없다. 서버 보고 단가가 시험한 모든 크기에서 같았다: sonnet-5.5 19,971 · 249,739 · 600,151 토큰, carbon 19,633 · 149,570 · 246,269 · 598,481, hydrogen 20,162 · 148,335 · 245,823 · 599,035, neon 20,078 · 149,628 · 244,849 · 599,766 (원본 브리지의 sonnet-5.5 149,835 · carbon 150,938 · hydrogen 149,565 · neon 150,061 토큰도 같은 단가). 원본 브리지에서 단가 경계를 넘을 수 있는 모델은 Luna 와 Haiku 5.5 뿐이다. gpt-6.2-sol · gpt-6.1-terra 는 입력 한도가 272,000 이라 경계(272K)를 넘을 수 없다: 275,309 · 275,711 토큰 요청은 HTTP 500 `Request exceeds the model's prompt budget after reserving output (…; limit 272000)` 로 0.3~0.8초 만에 거절됐고 사용량 이벤트가 생기지 않았다(250K 요청은 기본 단가로 정상). gpt-6-luna(한도 872,000, 이 저장소가 긴 컨텍스트 티어를 요청)와 claude-haiku-5.5(한도 872,000)는 원본에서도 넘을 수 있고 실제로 높은 단가였다(Luna 299,763 토큰 캐시 쓰기 $0.25/M, Haiku 5.5 110,281 토큰 $0.625/M). sonnet-5.5 · carbon · neon(한도 200,000)과 hydrogen(983,040)은 구간이 없어 한도가 단가와 무관하다.",
+      "how": "새 프롬프트(요청마다 UUID 로 시작, 캐시 없음, 한 단어 답변)를 모델별로 약 2만 · 15만 · 25만 · 30만 · 60만 토큰 등 크기별로 브리지에 직접 보내(비스트리밍 /v1/messages) 이벤트의 `tokenDetails` 단가를 공식 표와 대조; 경계 아래 · 위 크기의 요청을 같은 모델에 보내 보고된 청구를 세 가지 계산(전부 낮은 단가 · 경계까지만 낮은 단가 · 이벤트의 단가 전부)과 비교; 경계 바로 아래 · 위(약 ±1%)와 약 60만 토큰의 요청을 보내 이벤트의 입력 단가를 확인. 정확히 272,000 · 100,000 토큰의 요청은 보내지 않음; 같은 x-claude-code-session-id 로 첫 턴(경계 직전 크기)과 이어지는 턴(경계를 넘는 크기)을 보내 두 번째 턴의 이벤트(캐시 읽기 · 쓰기 토큰 수와 단가)를 확인; 크기별 새 프롬프트를 브리지에 직접 보내 이벤트의 입력 · 출력 단가를 비교; 원본 한도 브리지(HEAD + 로그 한 줄)에 크기별 요청을 직접 보내 bridge.context_budget 의 tokenLimit · 거절 메시지 · 이벤트 단가를 확인; 모든 요청은 이 저장소 브리지의 임시 복사본(요청별 사용량 이벤트를 로그에 한 줄 더 출력하는 것만 다름)에서 실행"
+    },
+    {
+      "id": "claude-code-e2e",
+      "area": "Claude Code",
+      "status": "tested",
+      "text": "Claude Code 2.1.340 `-p` 를 LiteLLM 경유로 8개 별칭 각각에 실행했다(이 가이드의 관리 설정 JSON 을 `--settings` 로 사용, 모델당 기본 호출 · 파일 읽기 도구 · 명령 실행 도구 · 서브에이전트 4가지, 총 32회). 32회 모두 종료 코드 0 · `is_error` false 였고 결과가 기대와 같았다(`OK` · 파일 안의 코드 단어 · `22` · 서브에이전트 응답). `modelUsage` 에는 별칭이 보이고, 이 세션들에 묶인 브리지 요청 67건 중 빈 응답(출력 토큰 0)과 실패는 없었다. 서브에이전트(Agent 도구) 요청은 설정의 `CLAUDE_CODE_SUBAGENT_MODEL`(`ghcp-claude-haiku-5.5`)로 처리되고 브리지 로그에 `claudeAgent=subagent`, 서빙 모델 `claude-haiku-5.5` 로 기록된다. 메인 모델이 8개 별칭 어느 것이어도 같았고 서브에이전트 호출의 effort 는 `medium` 이었다. `--settings` 파일에 `env`(ANTHROPIC_BASE_URL · 모델 변수 · CLAUDE_CODE_* 변수), `apiKeyHelper`, `modelSettings`(Gemini 3개 `effortLevel: low`), `availableModels`(8개), `modelPicker`(8개)를 넣어 실행하면 8개 별칭 모두 동작한다(ANTHROPIC_* 환경 변수 없이). Claude Code 2.1.340 은 GPT · Gemini 별칭을 모르는 모델로 보고(stderr 에 `[claude-code:unrecognized_model]`) 계속 진행하며 결과는 정상이다. Claude Code 의 설정이 브리지가 받는 effort 를 바꾼다: `modelSettings` 로 Gemini 3개를 `low` 로 두면 Gemini 별칭에는 `low`, 항목이 없는 GPT 별칭에는 기본 `high`(서브에이전트 호출은 `medium`), Claude 별칭에는 `medium` 이 브리지에 닿는다.",
+      "how": "실제 claude 를 -p 로 실행(검증 스크립트, CLAUDE_CONFIG_DIR 분리), 브리지 관찰 모드 로그의 세션 ID 로 요청을 묶어 대조; 실제 claude 실행(검증 스크립트의 subagent 시나리오)과 브리지 관찰 모드 로그; 실제 claude 실행(안내서 본문의 JSON 을 그대로 사용, 검증 스크립트); claude -p 실행의 stderr (검증 스크립트); claude -p 와 브리지 관찰 모드(bridge.verify_model_state)"
+    },
+    {
+      "id": "claude-code-compaction",
+      "area": "Claude Code",
+      "status": "tested",
+      "text": "`CLAUDE_CODE_AUTO_COMPACT_WINDOW=180000` 에서 Sonnet 5.5(한도 200,000)는 시험한 세 가지 대화 모두 거절 없이 사전 압축하고 이어 갔다. 텍스트 대화(stream-json): 마지막 요청 144,757 → 압축 요청 146,926(Claude Code 가 보고한 압축 전 크기 149,061, 10.9초) → 이어 감(23,517 · 38,654 · 57,021). -p --resume: 144,755 → 146,924. 도구를 쓰는 대화: 턴의 첫 요청 146,090 → 압축 요청 153,262(압축 전 150,062, 13.0초, 그 턴의 도구 결과 포함) → 이어 감(51,403 · 66,197 · 81,313). 압축 시점은 창 − 33,000 = 147,000 이고, 브리지가 세션을 이어 가는 대화를 거절하는 160,000 보다 1만~1.3만 낮으며 압축 요청은 최대 153,262 로 한도 200,000 에 4.6만 이상 여유가 있다. `CLAUDE_CODE_AUTO_COMPACT_WINDOW=180000` 에서 GPT · Gemini 별칭도 거절 · 오류 없이 사전 압축하고 이어 갔다(원본 브리지). gpt-6-luna(한도 872,000): 텍스트 대화 마지막 요청 142,932 → 압축 요청 144,350, 도구 사용 대화 151,092 → 152,713. gemini-4-hydrogen(한도 983,040): 140,558 → 142,047, 도구 사용 146,578 → 149,666. gemini-4-neon(한도 200,000): 도구 사용 145,253 → 150,006(압축 전 149,250, 압축 25.2초). gemini-4-carbon(한도 200,000): 도구 사용 145,203 → 149,956(압축 전 149,018, 압축에 73.8초 — 다른 모델은 8.5~13초). Claude Code 의 압축 시점은 모델과 무관하게 창 − 33,000 이다(기록된 사용량 146,719 에서 안 하고 147,110 에서 함, luna · hydrogen). 이 GPT · Gemini 실행은 모두 stderr 에 `[claude-code:unrecognized_model]` 알림을 냈다. haiku-5.5 · sol · terra 는 창을 두고 실행하지 않았다. `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` 은 도구를 쓰는 대화에서 거절이 한 번 난 뒤에야 압축한다(Sonnet 5.5, 원본 브리지): 턴의 첫 요청 156,151 허용 → 같은 턴의 두 번째 요청 161,111 허용 → 다음 첫 요청이 400(`prompt is too long … at 200000 input tokens`) → 압축 요청 163,104(압축 전 161,156) → 이어 감. Claude Code 의 압축 시점(200,000 − 33,000 = 167,000)이 브리지의 거절 지점(160,000)보다 높기 때문이다. 텍스트만 오가는 대화에서는 브리지가 세션을 새로 만들어 80% 거절이 없어 거절 없이 164,778 에서 사전 압축했다(압축 요청 166,947, 압축 전 169,067). 어느 쪽도 개발자에게 오류로 보이지 않고 Claude Code 가 압축해 이어 갔다. Claude Code 는 \"직전 응답의 토큰 수 + 이번 입력의 추정치\"가 압축 창 − 33,000 에 이르면 압축한다(창 − 요약용 20,000 − 여유 13,000). 기록된 사용량을 바꿔 가며 이분 탐색한 값: 창 180000 → 146,915 에서 안 하고 147,110 에서 함, 200000 → 166,915 / 167,110, 400000 → 366,915 / 367,110, 창 미설정(Claude · GPT · Gemini 별칭 모두) → 966,407 / 967,188. 이번 입력의 추정치는 글자 수 ÷ 3 쯤이어서(창 180000, 기록 사용량 100,000 에서 붙여 넣은 글이 약 14.1만 자일 때 압축) 아주 큰 입력을 한 번에 붙여 넣으면 실제 토큰 수보다 일찍 압축될 수 있고, 창을 정하지 않아도 큰 붙여넣기는 967,000 보다 훨씬 낮은 크기에서 압축했다(기록 사용량 22,000 에서 약 100만 자, 330,277 에서 약 31만 자 이상). 이 비선형 구간의 원인은 분석하지 못했다. Claude Code 는 8개 별칭 모두의 컨텍스트 창을 1,000,000 토큰으로 본다. modelUsage 의 contextWindow · maxOutputTokens: ghcp-claude-sonnet-5.5 · ghcp-claude-haiku-5.5 는 1,000,000 · 128,000(canonicalModel claude-sonnet-5-5 · claude-haiku-5-5, costBasis list), ghcp-gpt-6.2-sol · ghcp-gpt-6.1-terra · ghcp-gpt-6-luna · ghcp-gemini-4-carbon · hydrogen · neon 은 1,000,000 · 32,000(canonicalModel 이 별칭 자체, costBasis unknown)이고 stderr 에 `[claude-code:unrecognized_model] {\"model\":\"ghcp-…\",\"query_source\":\"sdk\"}` 한 줄이 나온다. 압축 창을 180000 으로 정해도 보고되는 contextWindow 는 1,000,000 그대로이고 압축 시점만 바뀐다. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 환경 변수와 별칭별 `modelSettings.<별칭>.autoCompactWindow` 를 함께 두면 환경 변수가 이긴다. 환경 변수 100000 만: 직전 요청 60,117 다음 압축(압축 전 68,544), 별칭 설정 100000 만: 같은 지점(68,546)에서 압축해 별칭 설정만으로도 동작한다. 환경 변수 400000 + 별칭 100000: 130,036 토큰까지 압축하지 않음(환경 변수 값 적용), 환경 변수 100000 + 별칭 400000: 68,556 에서 압축(환경 변수 값 적용). Claude Code 는 100000 미만의 창을 받아들이지 않는다.",
+      "how": "Claude Code 2.1.340 으로 창 180000 의 대화를 LiteLLM 경유 stream-json(텍스트 · 도구 사용) 과 -p --resume 으로 키워 가며(100,000 토큰부터 5,000 단위) 브리지 로그의 요청별 입력 토큰 · 실패 · 압축 요청과 compact_boundary 이벤트 대조; luna · hydrogen · neon · carbon 별칭으로 창 180000 의 Claude Code stream-json 대화(텍스트 · Read 도구)를 LiteLLM 경유로 키우며 브리지 로그와 compact_boundary 이벤트 대조, 압축 시점은 transcript 에 기록된 사용량을 바꿔 가며 이분 탐색(fake-usage-probe.mjs); 창 200000 으로 Claude Code stream-json 텍스트 대화와 도구 사용 대화를 LiteLLM 경유로 키우며(100,000 토큰부터 5,000 단위) 브리지 로그의 요청별 상태 · 입력 토큰 · 압축 요청 대조; 작은 실제 대화(3턴)의 transcript 에서 마지막 응답의 usage.input_tokens 를 지정한 값으로 바꿔 --resume 하고, 브리지에 압축 요청(compactRequested)이 오는지로 압축 여부 판정(요청이 작아 저렴), 이분 탐색. 실제 대화 시험의 compact_boundary.pre_tokens 와도 일치; 8개 별칭 각각에 claude -p \"Reply with exactly one word: OK\" --output-format json 을 LiteLLM 경유로 실행(압축 창 미설정과 180000 두 번)하고 modelUsage · stderr 확인; Claude Code stream-json 으로 LiteLLM 경유 대화를 키우며(1만 토큰 단위) 네 가지 조합(--settings 파일의 env 와 modelSettings)에서 압축 시점 비교; 수정하지 않은 소스(HEAD)의 임시 복사본 브리지 · 임시 LiteLLM 인스턴스 · 임시 별칭 8개로 실행"
+    },
+    {
+      "id": "claude-code-limit-refusal",
+      "area": "Claude Code",
+      "status": "tested",
+      "text": "원본 브리지에서 이력이 없는 큰 입력 하나가 한도를 넘으면 브리지가 HTTP 500 `api_error`(`Request exceeds the model's prompt budget after reserving output (N tokens; limit L)`)를 돌려준다(직접 호출: Sonnet 5.5 한도 200,000 에서 198,506 허용 · N=203,494 거절, 1.0초, 모델 호출 없음). LiteLLM 1.113.0 은 이 500 을 한 번 다시 보내고 두 번째 시도는 400 `invalid_request_error`(`prompt is too long: GitHub Copilot would reduce conversation history at 200000 input tokens`)로 끝나, Claude Code 에는 400 만 보인다. 압축할 이전 대화가 없는 Claude Code `-p` 의 큰 입력 하나(Sonnet 5.5 224,809 토큰, 한도 200,000)는 4.6초 만에 `Prompt is too long · this conversation is a single exchange and cannot be compacted — the request size comes mostly from system prompt, tool definitions, or attachments.`(종료 코드 1, is_error true, api_error_status 400, terminal_reason prompt_too_long)로 끝났고 GPT-6.2-sol 은 303,007 토큰(한도 272,000)에서 같았다. 한도 안의 같은 방식 입력은 정상이다(Sonnet 5.5 186,100 · luna 298,994, luna 한도는 872,000). LiteLLM 으로 직접 보낸 215,000 토큰 요청은 HTTP 400(`litellm.ContextWindowExceededError … prompt is too long …`)을 3.98초 만에 돌려받았다. 브리지가 한도 오류를 내면 Claude Code 가 받는 것은 항상 400 이다. 브리지는 같은 요청에 대해 500 `api_error` 를 먼저 내고, LiteLLM 이 한 번 다시 보내면 두 번째는 400 `invalid_request_error`(`BridgeRequestError: prompt is too long: GitHub Copilot would reduce conversation history at 200000 input tokens. Compact the conversation before retrying.`, `bridge.context_limit` 단계 `active_turn`)이며 LiteLLM 이 이를 `ContextWindowExceededError`(HTTP 400)로 감싸 돌려준다. LiteLLM 을 거친 6건(스트림 대화 1, -p --resume 2(압축 요청 포함), 단일 큰 입력 3) 모두 브리지 로그에 같은 메시지 수의 500 다음 400 이 한 쌍으로 남았고 500 이 두 번 연속 난 적은 없다(LiteLLM 없이 직접 보낸 시험만 500 하나로 끝). 도구를 쓰는 대화에서 브리지가 세션을 이어 가는 요청은 500 없이 바로 400 이었다. 길어지는 대화에서는 Claude Code 가 400 을 받자 압축하고 이어 갔고, 압축할 것이 없는 단일 입력에서는 위의 `single exchange` 오류로 끝났다.",
+      "how": "실제 claude -p 로 큰 입력 하나를 LiteLLM 경유로 실행(single-request.mjs)하고 브리지 로그(bridge.request_failed · stderr 오류 줄)와 claude JSON 결과를 대조, 브리지 직접 호출(node:http 스트리밍)과 LiteLLM 경유 일반 요청(lt-oversize.mjs)으로 응답 본문 확인; Claude Code stream-json · -p --resume 대화를 키워 가며 브리지 로그의 요청별 상태 · errorType · 오류 줄과 LiteLLM 접근 로그(요청 하나당 400 한 줄)를 대조"
+    },
+    {
+      "id": "streaming-flow",
+      "area": "성능 · 장애",
+      "status": "tested",
+      "text": "LiteLLM 경유 스트리밍(Haiku 5.5 별칭, 약 150단어, 3회)은 모였다가 한꺼번에가 아니라 나뉘어 도착한다: 첫 바이트 0.61~0.65초, 전체 2.0~2.8초, 델타 69~101개, `message_stop` 으로 종료.",
+      "how": "Node 스트리밍 스크립트로 시각 측정"
+    },
+    {
+      "id": "ui-add-model",
+      "area": "LiteLLM UI",
+      "status": "tested",
+      "text": "LiteLLM v1.113.0 UI: 로그인 → Model Management → Add Model 의 필드 구성, 저장(`POST /model/new` 200), Test Connect(`POST /health/test_connection` 200). 8개 별칭(Public Model Name `ghcp-<Copilot ID>`)을 UI 의 Add Model 로 등록했다(Provider Anthropic, Upstream API Base 브리지 주소, API Key 필드에 브리지 키, Gemini 3개는 Model Info 포함). 8개 모두 Test Connect 가 `Connection test successful!` 이었고 등록 전체에 약 58초가 걸렸다. 개발자 키(Models 8개)로 8개 별칭을 LiteLLM 경유로 호출하면 모두 HTTP 200 이고 응답의 model 은 별칭이며 브리지 로그의 서빙 모델은 요청한 ID 와 같다. `/v1/messages/count_tokens` 도 8개 모두 200(input_tokens 17~19, litellm_count_source provider)이고 키에 없는 기존 모델은 403 이다. 모델 등록 방식 B(API Key 칸에 브리지 키)가 안전한 권장 방식이다. Test Connect 는 `Connection to custom successful!`(토스트 `Connection test successful!`)로 통과하고 `/v1/messages` · `/v1/chat/completions` · `/v1/messages/count_tokens`(`litellm_count_source: provider`)가 모두 200 이다. `api_key` 는 DB 에 암호문(124자)으로 저장되어 평문이 어디에도 없고, `/model/info`(마스터 키 · 개발자 가상 키 모두)에 `api_key` 항목이 아예 나오지 않으며, Edit Settings 의 LiteLLM Params 에도 키가 없다. Edit Settings 에서 아무것도 바꾸지 않고 **Save Changes** 를 눌러도 호출은 계속 200 이다. 모델 상세의 **Update API Key** 로 키만 바꾸면 재시작 없이 바로 적용된다(틀린 키는 HTTP 401 `Invalid bridge credential.`, 맞는 키는 즉시 200). 방식 A(API Key 는 비우고 LiteLLM Params 에 `{\"extra_headers\":{\"x-api-key\":\"<브리지 키>\"}}`)는 Test Connect 가 `Connection to custom failed / Error: Missing Anthropic API Key - …` 로 실패하고(Add Model 은 가능), `/v1/chat/completions` 가 401 이며 `/v1/messages/count_tokens` 도 401 `No Anthropic API key is set for model …` 이다(`/v1/messages` 만 200). 키는 DB 에 암호화 없이 평문 JSON 으로 저장되고, `/model/info` 에는 첫 4자·끝 4자만 보이게 가려져(`sk-X***…XXXX`) 개발자 가상 키로 조회해도 보인다. Edit Settings 의 LiteLLM Params 에 가려져 보이는 값을 그대로 **Save Changes** 하면 가려진 문자열이 저장되어 곧바로 브리지가 HTTP 401 `Invalid bridge credential.` 을 돌려주고, LiteLLM Params 에 진짜 키를 다시 입력해 저장하면 복구된다. Claude Code 가 보내는 본문(`thinking: {type: adaptive}` + `output_config: {effort: high}`)을 LiteLLM 1.113.0 에 보내면, Model Info 가 없을 때 업스트림 이름 `claude-haiku-5.5` 는 둘 다 그대로 전달하고, `gpt-6.2-sol` 은 `thinking` 만 버리고 `output_config.effort` 는 전달하며, `gemini-4-carbon` 은 둘 다 버리면서 로그에 `Dropping adaptive thinking/output_config.effort for model=gemini-4-carbon: the model does not support extended thinking, or max_tokens is too small to fit the minimum thinking budget.` 를 남긴다. Gemini 별칭의 Model Info 에 `supports_reasoning` 만 넣으면 `thinking: {type: enabled, budget_tokens: 4096}`(effort low 는 1024)로 바뀌고 effort 는 사라지며, `supports_reasoning` 과 `supports_adaptive_thinking` 을 둘 다 넣으면 low · medium · high · xhigh · max 가 그대로 전달된다. Model Info 는 같은 업스트림 모델 이름을 쓰는 다른 별칭(Model Info 없음)에도 적용된다. `/v1/messages/count_tokens` 는 모델의 Upstream API Base 로 전달된다. Upstream API Base 가 없는 Anthropic 모델(대조군)은 `api.anthropic.com:443` 으로 CONNECT 를 시도하지만(HTTPS_PROXY 수신기에서 확인, LiteLLM 응답은 500 `CountTokens processing error: 502 …`), 방식 B 모델은 입력한 주소(시험에서는 에코 서버)로만 가며 수신기에는 아무 연결도 없었다(HTTP 200 `litellm_count_source: provider`). 방식 A 모델은 LiteLLM 이 직접 401 `No Anthropic API key is set for model …` 로 답하고 어디로도 보내지 않는다. LiteLLM 환경에 `ANTHROPIC_API_KEY` 가 있으면 방식 A 의 count_tokens 가 그 키를 모델의 Upstream API Base(브리지 주소)로 `x-api-key` 에 실어 보낸다(방식 B 는 영향 없음). 따라서 브리지 모델은 반드시 Upstream API Base 를 입력한다.",
+      "how": "Playwright 로 브라우저를 조작해 화면을 확인하고 UI 가 보낸 요청과 응답을 기록; Playwright 로 UI 조작(전송 본문의 api_key 는 가려서 기록), 8개 별칭 × LiteLLM 호출과 count_tokens, 브리지 관찰 모드 로그 대조; UI 로 모델 `ghcp-b` 등록(Provider Anthropic · Upstream API Base 브리지 · API Key), Test Connect 문구와 `/health/test_connection` 응답 기록, 개발자 가상 키로 3개 경로 호출, psql 로 행 확인(키 값은 출력하지 않고 일치 여부만), `/model/info` · 모델 상세 Edit Settings · Save Changes · Update API Key(틀린 키 → 맞는 키)를 브라우저로 수행하고 매번 `/v1/messages` 호출; 같은 UI 흐름으로 모델 `ghcp-a` 등록, 두 방식의 Test Connect 모달 문구 · 호출 결과 비교, psql 로 `extra_headers` 평문 여부(일치 여부 불리언), `/model/info` 출력 확인, 모델 상세 Edit Settings → 변경 없이 Save Changes → `/v1/messages` 3회 호출(전부 401), 진짜 키 재입력 후 200 확인; 업스트림을 에코 서버(받은 `thinking` · `output_config` · 최상위 키를 기록)로 하는 별칭을 UI 로 등록(Model Info 없음 / supports_reasoning 만 / 둘 다)하고, 단계마다 새 DB · 새 LiteLLM 프로세스로 같은 본문을 보내 에코 서버가 받은 값과 LiteLLM 로그를 기록. 마지막에 Model Info 없는 두 번째 Gemini 별칭을 같은 프로세스와 재시작 후에 시험; LiteLLM 을 `HTTPS_PROXY=http://127.0.0.1:<수신기 포트>`, `NO_PROXY=127.0.0.1,localhost` 로 실행(시작 로그에서 raw.githubusercontent.com · UI 사용 중 docs.litellm.ai 로의 CONNECT 가 수신기에 기록되어 환경 변수가 적용됨을 확인). 수신기는 CONNECT 를 502 로 거절하고 호스트만 기록(TLS 를 만들지 않아 가짜 키도 나가지 않음). 모델 3개(대조군 · 방식 B · 방식 A)를 UI 로 등록하고 마스터 키로 count_tokens 호출, 호출 전후의 수신기 · 에코 서버 로그 증분을 비교. 이어서 `ANTHROPIC_API_KEY=<가짜 값>` 을 넣고 재시작해 방식 A 를 다시 호출(에코 서버가 헤더 값을 라벨로 기록). 실제 키는 쓰지 않음"
+    },
+    {
+      "id": "existing-preflight",
+      "area": "LiteLLM (기존 서버)",
+      "status": "tested",
+      "text": "읽기 전용 점검 3가지(LiteLLM 1.113.0): `/openapi.json` 의 `info.version` 이 `1.113.0`, `/health/readiness` 가 `status: healthy` · `db: connected`(버전 필드는 없음), `/model/info` 의 `model_info.db_model` 이 설정 파일 모델은 `false`, UI 로 만든 모델은 `true`. `store_model_in_db` 가 꺼진 서버에서도 readiness 는 `healthy` · `connected` 이므로 DB 연결만으로는 UI 에 모델을 저장할 수 있는지 알 수 없다. `STORE_MODEL_IN_DB` 를 켜지 않은 LiteLLM 에서는 DB 가 연결돼 있어도 `/model/info` 가 설정 파일 모델만 보여 주고, UI 의 Add Model 이 `Failed to add model` 알림으로 실패하며(`Set 'STORE_MODEL_IN_DB='True' in your env to enable this feature.`) `POST /model/new` 는 HTTP 500 과 같은 메시지를 돌려준다. 켠 서버에서는 설정 파일 모델(`db_model: false`)과 UI 모델(`true`)이 함께 쓰인다. 같은 Public Model Name 으로 두 번째 배포를 UI 에서 등록하면 대체되지 않고 추가되며, 요청이 두 배포로 나뉘어 간다(20건이 16건 · 4건으로).",
+      "how": "설정 파일 모델 1개와 PostgreSQL 을 둔 시험용 LiteLLM 에 curl 로 조회(검증 스크립트); STORE_MODEL_IN_DB 를 켜지 않은 시험용 LiteLLM 에 Playwright 로 Add Model 을 시도하고 POST /model/new 응답을 기록한 뒤, 켠 서버와 비교; 같은 별칭의 두 번째 배포를 UI 로 등록하고 20건을 호출해 브리지 로그로 집계"
+    },
+    {
+      "id": "existing-salt-key",
+      "area": "LiteLLM (기존 서버)",
+      "status": "tested",
+      "text": "LiteLLM 에 `LITELLM_SALT_KEY` 를 설정하지 않으면 DB 에 저장되는 모델 자격(`model` · `api_base` · `api_key` · `custom_llm_provider`)은 마스터 키로 암호화된다. 이 상태에서 마스터 키를 바꾸거나 다른 값의 salt 를 새로 지정하면 UI 로 등록한 모델은 오류 없이 `/v1/models` · `/model/info` · UI 목록에서 사라지고, 호출은 HTTP 400 `Invalid model name passed in model=…` 이며, 설정 파일 모델은 정상이다. `/health/readiness` 는 계속 healthy 이고 로그에는 `Error upserting deployment … Unsupported provider - <암호문>` 경고만 남는다. 마스터 키를 바꿔도 이미 만든 가상 키는 해시로 저장되어 계속 작동한다. 복구는 `LITELLM_SALT_KEY` 에 예전 마스터 키 값을 넣고 재시작하는 것이다(마스터 키가 K2 로 바뀐 경우도 `LITELLM_SALT_KEY=<예전 K1>` 이면 모델이 돌아오고 DB 는 바뀌지 않는다). salt 없이 마스터 키만 교체해야 하면 1.113.0 의 `LITELLM_MIGRATE_FROM_MASTER_KEY=<예전 키>` 가 재시작 때 4개 값을 다시 암호화한다(`Re-encrypting 4 stored value(s) …` / `Done re-encrypting 4 stored value(s) with the new master key.`). 공식 문서에 나오는 `LITELLM_MIGRATE_FROM_SALT_KEY` 는 1.113.0 패키지에 없고 지정해도 복구되지 않았다.",
+      "how": "빈 DB 에서 마스터 키 K1 · salt 없음으로 UI(Add Model)에 모델을 등록하고 200 확인 → 새 salt S 로 재시작 → salt=K1 로 재시작 → 마스터 키 K2(salt 없음)로 재시작하며 `/v1/models` · `/model/info` · `/v1/messages` · `/v1/chat/completions` · UI 목록을 비교. psql 로 행이 남아 있음을 확인하고, 저장된 api_key 를 K1 · K2 · S 로 복호화해 K1 만 성공함을 확인(값은 출력하지 않고 일치 여부만). 소스 `encrypt_decrypt_utils.get_salt_key()` 와 공식 문서(prod · master_key_rotations)도 대조; salt=K1 로 재시작해 호출 200, 마스터 키 K2 + salt=K1 로 재시작해 호출 200(예전 가상 키도 200), 마스터 키 K2 + `LITELLM_MIGRATE_FROM_MASTER_KEY=K1`(salt 없음)로 재시작해 로그와 호출 200 확인, `LITELLM_SALT_KEY=S` + `LITELLM_MIGRATE_FROM_SALT_KEY=K1` 로 재시작해 모델이 그대로 사라져 있음을 확인하고 패키지 소스에서 해당 변수를 검색(없음)"
+    },
+    {
+      "id": "existing-keys",
+      "area": "LiteLLM (기존 서버)",
+      "status": "tested",
+      "text": "허용 목록이 있는 키(`models: [existing-model]`)로 새 별칭을 부르면 403 `permission_error` 이고 `/v1/models` 는 허용된 모델만 보여 준다. UI 의 Model Access Group 필드는 `model_info.access_groups: [copilot-group]` 으로 저장되고, `POST /key/update` 로 `models: [existing-model, copilot-group]` 을 주면 새 별칭이 200 이며 `/v1/models` 에도 나타난다. `/key/update` 의 `models` 는 목록 전체를 바꾼다(`models: [copilot-group]` 만 보내면 `existing-model` 이 403). config 의 `litellm_settings.default_key_generate_params` 는 `/key/generate` 와 UI 의 **Create New Key** 로 만든 키에 똑같이 적용된다. 값이 비어 있는 `max_budget` · `rpm_limit` · `tpm_limit` · `max_parallel_requests` · `budget_duration` · `duration`(만료일) · `models`(빈 목록) · `metadata`(빈 객체)에 기본값이 들어가고 직접 입력한 값이 우선한다. 예: `{max_budget: 7, rpm_limit: 50}` 이면 이름과 모델만 넣고 UI 로 만든 키가 `max_budget 7.0` · `rpm_limit 50` 으로 생성되고, UI 에서 Max Budget 15 · RPM 2 를 입력하면 그 값이 쓰인다. `upperbound_key_generate_params` 를 넘으면 HTTP 400 `max_budget is over max limit set in config - user_value=25.0; max_value=20.0`(`duration` · `rpm_limit` 도 같은 형식)이고, UI 는 `Request Error Error creating the key: Error: max_budget is over max limit set in config - user_value=25.0; max_value=20.0` 를 띄우며 키를 만들지 않는다. 상한과 같은 값(20)은 통과한다. 상한이 있는 필드를 비워 두면 상한 값이 채워지고(예: `rpm_limit` 100), `/key/update` 도 상한을 검사하지만 `max_budget: null` 을 보내면 예산이 제거되므로 상한은 완전한 방어선이 아니다.",
+      "how": "허용 목록이 있는 키를 만들어 curl 로 호출, UI 로 Model Access Group 입력, /key/update 호출 뒤 재시험; config 파일(default: max_budget 7, rpm_limit 50 / upperbound: max_budget 20)로 LiteLLM 을 띄우고 `/key/generate` 를 7가지로 호출하고, 브라우저에서 Virtual Keys → Create New Key 를 3번(이름+모델만 / Max Budget 15 · RPM 2 / Max Budget 25) 실행. 브라우저가 보낸 요청 본문(`user_id` · `team_id` · `key_alias` · `models` · `key_type` · `duration` · `metadata` 만 전송), 응답, psql 의 `LiteLLM_VerificationToken` 값을 대조. 두 번째 config 로 기본값 필드 전체를 확인; `/key/generate` 에 max_budget 25 · 20, rpm_limit 1000 · 500, duration 365d 를 보내 응답 확인, `/key/update` 에 25 · 15 · null 을 보내 `/key/info` 와 psql 로 저장값 확인, 브라우저 Create New Key 에서 Max Budget 25 를 입력해 토스트 문구 확인"
+    },
+    {
+      "id": "existing-num-retries",
+      "area": "LiteLLM (기존 서버)",
+      "status": "tested",
+      "text": "모델 하나의 Advanced Settings → LiteLLM Params 에 `{\"num_retries\": 0}` 을 넣으면 업스트림이 429(Anthropic 형식 `rate_limit_error`)를 돌려줄 때 클라이언트 요청 1건당 업스트림 요청이 1건만 나가고(응답 0.1초) 기본 모델은 3건(최초 1 + 재시도 2, 응답까지 4.1–5.0초)이다(각 3회 모두 같음). `/model/info` 에는 이 모델의 `litellm_params` 에만 `num_retries: 0` 이 나타나고, `router_settings` 의 전역 값(`num_retries 2`, `cooldown_time 5`, `allowed_fails 3`)과 `LiteLLM_Config` 는 바뀌지 않는다. Create New Key → Optional Settings 의 **Requests per minute Limit (RPM)** 를 2 로 만든 키는 처음 2건이 200(헤더 `x-litellm-key-rpm-limit: 2`, `x-ratelimit-api_key-limit-requests: 2`, `x-ratelimit-api_key-remaining-requests: 1` → `0`)이고 3번째부터 HTTP 429 `rate_limit_error` 와 `retry-after: 60`, `rate_limit_type: requests`, `rate_limited_by: api_key` 를 돌려준다. 본문은 `Rate limit exceeded for api_key: <키 해시>. Limit type: requests. Current limit: 2, Remaining: 0. Limit resets at: <다음 분 정각> UTC`, `litellm_error_type: throttling_error` 이다. 429 응답에는 `x-ratelimit-*` 헤더가 없다.",
+      "how": "항상 429 를 돌려주는 서버 2개(요청 수를 세는 `/__count`)를 업스트림으로 하는 모델 2개(`num_retries: 0` / 기본)를 UI 로 등록하고 15초 간격으로 3라운드, 라운드마다 카운터를 0 으로 되돌리고 클라이언트 요청 1건 뒤의 업스트림 요청 수를 읽음. 전후로 `/model/info` · `/router/settings` · psql 비교; 브라우저로 키 생성(RPM 2, 브라우저가 보낸 `rpm_limit: \"2\"` 확인) 후 같은 키로 `/v1/messages` 4회 연속 호출하고 응답 헤더 · 본문 기록"
+    },
+    {
+      "id": "ui-pause-resume-delete",
+      "area": "LiteLLM UI",
+      "status": "tested",
+      "text": "롤백은 UI 에서 한다. Deployed Models 의 Actions 열 스위치(**Pause model**)를 끄면 토스트 `Model paused` 와 함께 그 별칭만 HTTP 403 `permission_error` `litellm.PermissionDeniedError: Model is blocked` 를 돌려주고(다른 별칭 · 설정 파일 모델은 정상, 개발자 키의 `/v1/models` 에서도 빠짐), 스위치(**Resume model**)를 다시 켜면 토스트 `Model resumed` 후 바로 200 이다. 휴지통(**Delete model**)은 확인창(`Delete Model / This action cannot be undone. / … Are you sure you want to delete this model? / Cancel / Delete`) 뒤에 삭제하고 토스트 `Model deleted successfully`, 이후 호출은 HTTP 400 `Invalid model name passed in model=…` 이며 다른 별칭은 그대로 200 이다. 설정 파일에 정의된 모델은 스위치와 휴지통이 비활성화되어 있고 툴팁은 `Config models cannot be paused from the dashboard. Pause is DB-backed.` · `Config model cannot be deleted on the dashboard. Please delete it from the config file.` 이다.",
+      "how": "브라우저로 Model Management → Deployed Models 의 스위치와 휴지통을 조작(Pause → 호출 → Resume → 호출 → 임시 모델 Delete → 호출), 브라우저가 보낸 요청(`PATCH /model/<id>/update {\"blocked\":true|false}` · `POST /model/delete`)과 토스트 · 확인창 문구를 기록, 중지 중 개발자 키의 `/v1/models` · `/model/info` · psql `blocked` 값 확인, 설정 파일 모델 행의 비활성 여부와 툴팁(hover)을 읽음"
+    },
+    {
+      "id": "header-forward",
+      "area": "헤더 · 키",
+      "status": "tested",
+      "text": "기본값(끔)에서는 브리지에 `x-claude-code-*` 헤더가 오지 않는다. UI 토글 `Forward client headers to LLM API` 를 켜면(`PATCH /update/ui_settings` 200) 세션 ID · 에이전트 ID 와 `x-app` · 사용자 지정 `x-*` 헤더가 도착한다. 클라이언트가 Authorization(개발자 가상 키)과 x-api-key 를 함께 보내도 둘 다 전달되지 않고 LiteLLM 이 붙인 브리지 키(`x-api-key`)만 도착하며, `x-stainless-*` 도 전달되지 않는다. `anthropic-version` · `anthropic-beta` 는 토글과 상관없이 전달된다. 헤더 전달을 켠 LiteLLM 에서는 8개 별칭 모두 브리지가 세션 ID 를 받았고(브리지 로그의 claudeSessionId), 끈 상태에서는 8개 모두 받지 못했다. LiteLLM 경유 4개 동시 요청(Haiku 별칭): 헤더 전달을 켜고 세션 ID 가 서로 다르면 2.99초에 끝나 병렬로 처리되고, 세션 ID 가 같으면(8.42초) 또는 없으면(9.58초) 순서대로 처리된다. 헤더 전달을 끄면 세션 ID 를 보내도 브리지에 닿지 않아 모두 직렬(약 8.8~10.1초)이다.",
+      "how": "브리지 대신 받은 헤더를 기록하는 임시 시험 서버로 토글 끔 · 켬을 비교(UI 토글은 Playwright 로 조작, LiteLLM 은 재시작하지 않고 토글만 바꿈); 8개 별칭 × LiteLLM 호출(헤더 전달 끔 · 켬), 브리지 관찰 모드 로그 대조; 같은 모델 · 같은 프롬프트로 4개 요청을 동시에 보내 총 소요 시간을 측정(검증 스크립트). 브리지에 직접 보낸 시험은 하지 않았다"
+    },
+    {
+      "id": "virtual-key",
+      "area": "헤더 · 키",
+      "status": "tested",
+      "text": "UI 의 Create New Key 로 만든 가상 키(Key Name `example-developer`, Models 에 8개 별칭, Key Type `AI APIs`): 키는 `POST /key/generate` 로 만들어지고 저장 대화상자에 한 번만 나타난다. 이 키로 8개 별칭은 호출되고, 허용하지 않은 모델은 403 `permission_error`(`The requested model '…' is not available for this API key…`), 키 없이 보내면 401 `authentication_error`(`No api key passed in.`)다.",
+      "how": "Playwright 로 UI Create New Key 조작, 발급한 키로 curl 호출(검증 스크립트)"
+    },
+    {
+      "id": "virtual-key-empty-models",
+      "area": "헤더 · 키",
+      "status": "doc",
+      "text": "LiteLLM 가상 키의 Models 칸을 비우면 그 서버의 모든 모델이 허용된다. Create New Key 화면의 Models 칸 아래 문구가 “optional - leave empty to allow access to all models” 이고, `/key/generate` 에 models 를 생략하면 `models: []` 로 만들어졌다. 모델을 비운 키로 호출해 보지는 않았다.",
+      "how": "LiteLLM 1.113.0 관리 UI 의 Create New Key 화면 문구와 `/key/generate` 응답을 읽음(2026-12-17). 호출 시험은 하지 않음"
+    },
+    {
+      "id": "doc-claude-code",
+      "area": "Claude Code",
+      "status": "doc",
+      "text": "Claude Code 문서(2026-12-17 열람)가 적은 것: 게이트웨이는 Anthropic Messages 형식의 `/v1/messages` 를 받아야 하고 `/v1/messages/count_tokens` 는 선택이며, 없으면 Claude Code 가 문자 수 기반 추정으로 대신한다(실제 추론 요청 경로는 `/v1/messages?beta=true`). 요청에는 `anthropic-version` · `anthropic-beta`(그대로 전달해야 함), `Authorization` · `x-api-key`, `x-claude-code-session-id` 가 실리고, 서브에이전트 요청에만 `x-claude-code-agent-id` 가 실린다(에이전트 ID 는 사람이나 장치가 아니므로 사용자 식별자로 쓰지 말라고 문서가 적음). 모델은 `ANTHROPIC_MODEL` · `ANTHROPIC_DEFAULT_SONNET/OPUS/HAIKU_MODEL`(Haiku 는 배경 기능에도 쓰임) · `CLAUDE_CODE_SUBAGENT_MODEL`(v2.1.251 이상에서는 호출 때 지정한 모델과 에이전트 정의의 `model` 이 우선하고, 강제는 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`, v2.1.257 이상)로 정하며, 일부 배경 하위 호출은 재정의와 무관하게 내장 모델 ID 를 요청할 수 있다고 rollout 문서가 적는다. 모르는 모델 ID(게이트웨이 별칭)는 컨텍스트 창을 1M 으로 가정하고(v2.1.323 이상), 게이트웨이가 200K 에서 거절하면 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`(최소 100,000)를 지정하라고 안내하며, 환경 변수는 명령 · 플래그 · 설정보다 우선한다. `auto` 400K 창은 약 367K 에서 압축한다. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 는 0 이나 false 여도 켜진 것으로 처리되고(자동 업데이트 · 원격 측정 · 기능 플래그 조회 차단), `CLAUDE_CODE_ATTRIBUTION_HEADER=0` 은 시스템 프롬프트의 속성 블록을 뺀다(v2.1.181 이상은 블록이 대화 내내 고정). 관리 설정 파일 경로는 macOS `/Library/Application Support/ClaudeCode/managed-settings.json`, Linux · WSL `/etc/claude-code/managed-settings.json`, Windows `C:\\Program Files\\ClaudeCode\\managed-settings.json`(옛 `C:\\ProgramData` 경로는 읽지 않음)이며, MDM 은 macOS 구성 프로파일(`com.anthropic.claudecode`)과 Windows `HKLM\\SOFTWARE\\Policies\\ClaudeCode` 의 `Settings` 값이다. WSL 은 `wslInheritsWindowsSettings: true`(v2.1.282 이상)일 때만 Windows 정책을 읽는다. `allowedProviders: [\"customEndpoint\"]`(v2.1.285 이상)는 관리 `env` 에 고정한 `ANTHROPIC_BASE_URL` 만 허용한다. `apiKeyHelper` 의 출력은 `Authorization: Bearer` 와 `x-api-key` 두 헤더로 가고 기본 5분(`CLAUDE_CODE_API_KEY_HELPER_TTL_MS`) 캐시되며 401 · 403 이면 다시 실행한다. 일시 오류는 `Retry-After` 를 존중해 최대 10번까지 재시도한다. 관리 설정의 `model` · `effortLevel` · `autoCompactWindow` 는 개발자가 플래그 · 명령 · 환경 변수로 바꿀 수 있는 기본값이다. 또 `llm-gateway` 문서는 Anthropic 이 어떤 게이트웨이를 통해서든 Claude Code 를 Claude 가 아닌 모델로 라우팅하는 것을 지원하지 않는다고 적는다(원문: “doesn't support routing Claude Code to non-Claude models through any gateway”). Claude Code 문서의 effort 결정 순서는 ① 환경 변수 `CLAUDE_CODE_EFFORT_LEVEL` ② 세션 중 선택(`/effort` · `/model`) ③ `--effort` ④ 설정(모델별 `modelSettings` 의 `effortLevel` 또는 최상위 `effortLevel`, 관리 설정이 사용자 설정보다 앞) ⑤ 모델 기본값이다. 모델 기본값은 Fable 5.2 · Opus 5.5 · Sonnet 5.5 · Haiku 5.5 가 `medium`, Opus 4.7 이 `xhigh`, 표의 그 밖 모델은 `high` 다. `modelSettings`(v2.1.251 이상)에는 모델별 `effortLevel`(low · medium · high · xhigh, max 는 불가) · `maxEffortLevel`(v2.1.267 이상) · `autoCompactWindow`(v2.1.288 이상)를 둘 수 있고 키는 모델의 정규 이름(예: `claude-opus-5-5`)이다. 최상위 `effortLevel` 은 사용자 설정(`~/.claude/settings.json`)에서는 Opus 5.5 · Sonnet 5.5 · Haiku 5.5 · Fable 5.2 이후 모델에 무시되고, 관리 · 프로젝트 · 로컬 설정이나 `--settings` 에 두면 기본값이 된다. 관리 설정에 effortLevel 이 있어도 개발자는 `/effort` · `--effort` 로 바꿀 수 있으며 상한은 `maxEffortLevel` 로 둔다. 게이트웨이 모델 검색(`CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`)은 `/v1/models` 응답에서 id 에 `claude` 또는 `anthropic` 이 들어 있는(대소문자 무시, v2.1.223 이상) 모델만 `/model` 목록에 더한다.",
+      "how": "공식 문서 읽기 (2026-12-17): Other LLM gateways(llm-gateway), Claude Code gateway compatibility guide(llm-gateway-protocol), Connect Claude Code to an LLM gateway(llm-gateway-connect), Roll out an LLM gateway for your organization(llm-gateway-rollout), Model configuration(model-config), Environment variables(env-vars), All settings(settings-reference), Deploy managed settings(managed-settings), Error reference(errors). 관리 설정 파일을 실제로 배포해 보지는 않음; 공식 문서 읽기 (2026-12-17): Model configuration(model-config#adjust-effort-level), All settings(settings-reference#modelsettings · #effortlevel · #maxeffortlevel), Environment variables(env-vars), Claude Code gateway compatibility guide(llm-gateway-protocol#model-discovery), Deploy managed settings(managed-settings#what-a-developer-can-change)"
+    },
+    {
+      "id": "doc-copilot-auth",
+      "area": "인증",
+      "status": "doc",
+      "text": "Copilot CLI 인증 문서: 환경 변수(COPILOT_GITHUB_TOKEN → GH_TOKEN → GITHUB_TOKEN)는 “CI/CD pipelines, containers, and non-interactive environments” 에 권장되고 저장된 로그인보다 앞선다(“An environment variable silently overrides a stored OAuth token”). 그 다음이 저장된 OAuth 토큰이고 마지막이 `gh auth token` 이다. 지원 토큰: `gho_`(OAuth) · `github_pat_`(개인 계정 소유 + Copilot Requests 계정 권한, 조직 소유는 불가) · `ghu_`(환경 변수)는 지원, `ghp_`(클래식 PAT)는 미지원. 헤드리스 Linux 에서 키체인을 못 쓰면 CLI 가 평문 `~/.copilot/config.json` 저장을 제안하고, 원격 · 헤드리스 환경은 device code 로그인을 쓴다. Copilot SDK v2.0.0 문서(main · docs.github.com 게시본도 같음): 지원 `gho_` · `ghu_` · `github_pat_`, 미지원 `ghp_`(deprecated), 인증 우선순위는 explicit gitHubToken → `GITHUB_COPILOT_API_TOKEN` → 환경 변수 토큰 → 저장된 OAuth → `gh auth`. 서버 간 설치 토큰(`ghs_`)은 “Installation tokens expire after one hour” 이고 문서는 만료 전에 새 토큰을 발급해 SDK 클라이언트(또는 호스트 런타임)를 새 토큰으로 다시 시작하라고 안내하며, 사용량은 앱이 설치된 조직에 귀속 · 과금된다. PAT 는 만료일을 고를 수 있고 조직 · 엔터프라이즈의 최대 수명 정책이 무한 수명을 막을 수 있다.",
+      "how": "공식 문서 읽기 (2026-12-17): Authenticating GitHub Copilot CLI(copilot-cli/authenticate-copilot-cli), Copilot SDK Authentication · Server-to-server authentication(microsoft/copilot-sdk docs, 태그 v2.0.0 · main, docs.github.com 게시본), Managing your personal access tokens"
+    },
+    {
+      "id": "doc-policy-github",
+      "area": "정책",
+      "status": "doc",
+      "text": "원문 그대로(2026-12-17 열람). GitHub Terms of Service(시행 2026-04-27): “Your login may only be used by one person — i.e., a single login may not be shared by multiple people.” 그리고 machine account 항목: “Multiple users may direct the actions of a machine account, but the owner of the Account is ultimately responsible for the machine's actions.” (같은 단락: “A machine account is used exclusively for performing automated tasks.”) GitHub Copilot licenses: “Copilot licenses are required for each user who uses Copilot.” GitHub Acceptable Use Policies 6절 Services Usage Limits: “You will not reproduce, duplicate, copy, sell, resell or exploit any portion of the Service, use of the Service, or access to the Service without our express written permission.” Copilot SDK v2.0.0 multi-tenancy: “Avoid sharing one service token across users unless your product intentionally uses service-account semantics.” (바로 앞 문장은 사용자별 접근에 per-session 토큰을 쓰라고 하고, ‘Common pitfalls’ 에 “Sharing one `gitHubToken` across users instead of passing a per-session token.” 이 있다.) Copilot 에 적용되는 약관은 구매 경로에 따라 GitHub Generative AI Services Terms, Microsoft Product Terms, 또는 Terms of Service 의 Section J 로 나뉜다고 ‘Additional Products and Features’ 가 적는다. 허용 여부는 판단하지 않는다.",
+      "how": "공식 문서 읽기 (2026-12-17), 원문 인용만: GitHub Terms of Service, GitHub Copilot licenses, GitHub Acceptable Use Policies, GitHub Terms for Additional Products and Features, Copilot SDK multi-tenancy(v2.0.0, docs.github.com 게시본에도 같은 문장). 허용 여부는 판단하지 않음"
+    },
+    {
+      "id": "doc-policy-anthropic",
+      "area": "정책",
+      "status": "doc",
+      "text": "원문 그대로(2026-12-17 열람). Claude Code 문서 Legal and compliance 의 소제목 “Can customers offer Claude Code in their products?” 아래: “Customers may not pay for, resell, or intermediate Claude usage on their end users' behalf. Each end user must authenticate with their own Anthropic API key, Claude subscription plan credentials, or 3P inference provider credential (Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry).” (이어서 “That usage is billed directly to the end user under their own agreement with Anthropic or, for third-party inference providers, with the applicable provider.”) 소제목 “Authentication and credential use” 아래: “This does not restrict how customers provision and manage their own API keys or third-party inference provider credentials — for example, configuring an API key in a development environment, secrets manager, or machine image for use by the customer's own authorized users — provided the resulting usage is billed to the key owner under their agreement with Anthropic (or the applicable provider) and is not resold or intermediated as described above.” 같은 절의 마지막: “For questions about permitted authentication methods for your use case, please contact sales.” 게이트웨이 문서(Other LLM gateways)는 별도로 “Anthropic doesn't endorse, maintain, or audit third-party gateway products, and doesn't support routing Claude Code to non-Claude models through any gateway.” 라고 적고, rollout 문서는 “Issuing one key per developer rather than a shared key is what makes per-developer usage attribution and individual offboarding work.” 라고 적는다. 허용 여부는 판단하지 않는다.",
+      "how": "공식 문서 읽기 (2026-12-17), 원문 인용만: Claude Code Legal and compliance(legal-and-compliance), Other LLM gateways(llm-gateway), Roll out an LLM gateway for your organization(llm-gateway-rollout). Anthropic Usage Policy(시행 Dec 8, 2026) · Commercial Terms of Service(시행 Jun 17, 2025) 는 링크만 확인. 허용 여부는 판단하지 않음"
+    },
+    {
+      "id": "doc-copilot-pricing",
+      "area": "정책",
+      "status": "doc",
+      "text": "GitHub 공식 가격표(Models and pricing, 2026-12-17 열람): 1 AI 크레딧 = $0.01 USD, 모든 가격은 백만 토큰당. 입력 / 캐시 입력 / 캐시 쓰기 / 출력(USD): Gemini 4 carbon 4.00 / 0.20 / 없음 / 20.00 · hydrogen 1.50 / 0.075 / 없음 / 7.50 · neon 3.00 / 0.15 / 없음 / 15.00. Claude Sonnet 5.5 2.00 / 0.10 / 2.50 / 10.00. Claude Haiku 5.5 입력 100K 이하 0.10 / 0.01 / 0.125 / 0.50, 100K 초과(Long context) 0.50 / 0.05 / 0.625 / 2.50. GPT-6.2 Sol 272K 이하 2.00 / 0.10 / 2.50 / 10.00, 272K 초과 4.00 / 0.20 / 5.00 / 15.00. GPT-6.1 Terra 272K 이하 1.00 / 0.05 / 1.25 / 5.00, 초과 2.00 / 0.10 / 2.50 / 7.50. GPT-6 Luna 272K 이하 0.10 / 0.01 / 0.125 / 0.50, 초과 0.20 / 0.02 / 0.25 / 0.75. 표의 열은 Release status · Category · Tier(Default / Long context) · Threshold(입력 토큰)이고, Anthropic 과 GPT-5.6 이후 OpenAI 모델만 캐시 쓰기 단가가 있다. 실제 청구는 시험하지 않았다.",
+      "how": "공식 문서 읽기 (2026-12-17): Models and pricing for GitHub Copilot(copilot-billing/models-and-pricing). 실제 청구는 시험하지 않음"
+    },
+    {
+      "id": "doc-litellm-count",
+      "area": "LiteLLM",
+      "status": "doc",
+      "text": "구버전의 count_tokens 외부 전송 위험을 LiteLLM 소스로 확인했다. v1.100.0(커밋 e4f2526)의 `token_counter.py` 는 배포의 `api_key`(없으면 환경 변수 `ANTHROPIC_API_KEY`)만 handler 에 넘기고 `api_base` 는 넘기지 않으며, 기본 엔드포인트는 `https://api.anthropic.com/v1/messages/count_tokens` 다. 태그별로 읽은 결과 v1.100.0 ~ v1.105.7 은 `api_base` 를 넘기지 않고, v1.106.0(릴리스 2026-10-18)부터 배포의 `api_base` 에 경로를 붙여 보낸다. v1.113.0 과 v1.113.5 의 두 파일(`token_counter.py`, `handler.py`)은 같다.",
+      "how": "공식 문서 · 소스 읽기 (2026-12-17): GitHub 태그 v1.100.0 · v1.105.0~v1.105.7 · v1.106.0 · v1.113.0 · v1.113.5 의 litellm/llms/anthropic/count_tokens/{token_counter,handler,transformation}.py, 문서 /v1/messages/count_tokens(anthropic_count_tokens). 이 가이드는 1.113.0 에서만 직접 확인"
+    },
+    {
+      "id": "no-pc",
+      "area": "개발자 PC",
+      "status": "untested",
+      "text": "Windows · Linux 개발자 PC, 관리 설정 파일의 MDM 배포, `/model` 목록 제한(`availableModels`)은 실행하지 않았습니다. macOS 에서 `--settings` 파일로만 확인했습니다."
+    },
+    {
+      "id": "no-token-types",
+      "area": "인증",
+      "status": "untested",
+      "text": "`gho_` 이외의 토큰 종류(세분화된 PAT · GitHub App 토큰)의 동작과 토큰 만료 · 갱신은 실행하지 않았습니다."
+    },
+    {
+      "id": "no-legal",
+      "area": "정책",
+      "status": "untested",
+      "text": "이 구성이 GitHub · Anthropic 의 약관과 계약에 맞는지는 판단하지 않았습니다. 확인 질문으로만 제시합니다."
+    },
+    {
+      "id": "vl-no-x86",
+      "area": "운영체제",
+      "status": "untested",
+      "text": "Linux 시험은 모두 aarch64 Ubuntu 22.04 · 24.04 VM 에서 했습니다. x86_64 서버, Docker CE, Podman, RHEL 계열, 사내 프록시 · npm 미러는 실행하지 않았습니다."
+    },
+    {
+      "id": "billing-no-invoice-match",
+      "area": "정책 · 요금",
+      "status": "untested",
+      "text": "서버가 보고한 요청별 청구가 GitHub 청구서 · 플랜 포함 사용량과 같은 금액인지는 확인하지 않았습니다."
+    }
+  ]
+}

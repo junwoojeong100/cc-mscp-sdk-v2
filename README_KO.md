@@ -16,6 +16,8 @@
 
 화면 캡처와 녹화 영상으로 따라 하고 싶다면 [실습 가이드 ① Direct SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_KO.html)와 [실습 가이드 ② LiteLLM 경유](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_KO.html)를 브라우저에서 바로 여세요. 각각 HTML 한 장과 같은 폴더의 MP4 영상으로 이루어져 있으며 GitHub Pages로 제공합니다. 소스는 [`docs/hands-on/`](docs/hands-on/)에 있습니다.
 
+기업 도입 가이드(한국어): [개요](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/) · [단계별 상세 가이드](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) — 개발자들이 이미 운영 중인 LiteLLM 게이트웨이를 거쳐 같은 VM의 브리지로 Copilot 모델을 쓰는 구성을 다루는 고객 · 파트너용 문서입니다.
+
 ## 빠른 시작 (Direct SDK)
 
 ### 준비 사항

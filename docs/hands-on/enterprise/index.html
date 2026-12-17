@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code로 Copilot의 Claude · GPT · Gemini 쓰기 — 고객·파트너용 설치·운영 가이드</title>
+<meta name="description" content="개발자의 Claude Code가 이미 운영 중인 LiteLLM과 같은 VM의 브리지를 거쳐 GitHub Copilot의 Claude · GPT · Gemini 모델 8개를 쓰도록 만드는 10단계 설치·운영 가이드. LiteLLM UI 모델 등록, 기존 LiteLLM 점검, 키 · 헤더 · 장애 해결 · 운영 · 약관 확인을 다룹니다.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="Claude Code로 Copilot의 Claude · GPT · Gemini 쓰기 — 고객·파트너용 가이드">
+<meta property="og:description" content="이미 운영 중인 LiteLLM 게이트웨이를 거쳐 개발자들이 Copilot 모델 8개를 쓰는 10단계 설치·운영 가이드.">
+<link rel="icon" href="data:,">
+<script>
+// Same storage key and JSON format as the hands-on guides, so the theme carries over between pages.
+(() => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("handson:theme")); } catch { /* storage may be blocked */ }
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved : dark ? "dark" : "light";
+})();
+</script>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f6;
+  --text: #1a1f29;
+  --muted: #586274;
+  --border: #e1e5ec;
+  --accent: #2563eb;
+  --accent-soft: #e8f0ff;
+  --ok: #137a45;
+  --ok-soft: #e6f6ec;
+  --warn: #8a5700;
+  --warn-soft: #fff3d4;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .08);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1017;
+  --surface: #151b25;
+  --surface-2: #1b2330;
+  --text: #e6ebf3;
+  --muted: #98a3b6;
+  --border: #283244;
+  --accent: #6ea2ff;
+  --accent-soft: #1a2640;
+  --ok: #4cc58a;
+  --ok-soft: #12271d;
+  --warn: #f0bc52;
+  --warn-soft: #3a2c09;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.8 "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.brand small { font-weight: 500; color: var(--muted); margin-left: 8px; }
+.toplink { flex: none; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; }
+.toplink:hover { color: var(--accent); }
+.iconbtn {
+  flex: none; white-space: nowrap;
+  appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 99px; padding: 6px 14px;
+}
+.iconbtn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- hero ---------- */
+.hero {
+  background:
+    radial-gradient(900px 380px at 85% -10%, rgba(80, 140, 255, .35), transparent 60%),
+    radial-gradient(700px 320px at 0% 110%, rgba(32, 182, 168, .25), transparent 60%),
+    linear-gradient(160deg, #0b1124 0%, #111c3d 100%);
+  color: #f3f6ff;
+  padding: 56px 24px 104px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; }
+.eyebrow { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .02em; color: #9fc0ff; background: rgba(110, 162, 255, .14); border: 1px solid rgba(110, 162, 255, .35); border-radius: 99px; padding: 4px 14px; }
+.hero h1 { font-size: clamp(30px, 4.6vw, 46px); line-height: 1.25; letter-spacing: -.02em; margin: 18px 0 14px; font-weight: 800; text-wrap: balance; }
+.hero .lead { font-size: clamp(17px, 2vw, 20px); line-height: 1.7; color: #d6e0f7; max-width: 44em; margin: 0; text-wrap: pretty; }
+
+/* ---------- main ---------- */
+main.wrap { padding: 0 24px; margin-top: -56px; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 26px 26px 24px; box-shadow: var(--shadow); margin: 0 0 22px;
+}
+.panel h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.35; letter-spacing: -.01em; }
+.panel p { margin: 0 0 12px; }
+.flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 14px 16px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+  font-size: 14.5px; font-weight: 600; line-height: 1.5;
+}
+.flow span { padding: 5px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.flow span small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.flow span.hl { border-color: var(--accent); color: var(--accent); }
+.flow i { font-style: normal; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 700 15.5px/1 inherit; padding: 13px 20px; border-radius: 12px; border: 1px solid transparent;
+}
+.btn.primary { background: #2563eb; color: #fff; box-shadow: 0 6px 18px rgba(37, 99, 235, .3); }
+.btn.primary:hover { background: #1d4fd8; }
+.btn.ghost { color: var(--text); background: var(--surface); border-color: var(--border); }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0 0 6px; }
+.item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.item h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+.item p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips li { font-size: 14px; line-height: 1.6; padding: 3px 11px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.chips b { color: var(--text); }
+.notice { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 14px; padding: 16px 20px; margin: 0 0 22px; font-size: 16px; }
+.notice b.t { display: block; color: var(--warn); margin-bottom: 2px; }
+.notice p { margin: 0 0 6px; }
+
+/* ---------- footer ---------- */
+.foot { max-width: 1040px; margin: 36px auto 0; padding: 0 24px 64px; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
+.foot p { margin: 0 0 10px; }
+.foot b { color: var(--text); }
+
+@media (max-width: 640px) {
+  .topbar { gap: 12px; padding: 10px 16px; }
+  .brand small, .toplink { display: none; }
+  .hero { padding: 40px 20px 92px; }
+  main.wrap { padding: 0 16px; }
+  .panel { padding: 22px 20px; }
+  .foot { padding: 0 20px 48px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Claude Code × Microsoft Copilot SDK<small>고객 · 파트너용 가이드</small></div>
+  <a class="toplink" href="https://github.com/junwoojeong100/cc-mscp-sdk-v2">GitHub</a>
+  <button class="iconbtn" id="themeBtn" type="button">다크 모드</button>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">고객 · 파트너용 설치·운영 가이드 · 10단계</span>
+    <h1>Claude Code로 Copilot의 Claude · GPT · Gemini 쓰기<br>사내 LiteLLM 게이트웨이 편</h1>
+    <p class="lead">개발자의 Claude Code가 <b>이미 운영 중인 LiteLLM</b>을 거쳐 같은 VM의 브리지로 가고, 브리지가 GitHub Copilot의 모델 8개를 호출합니다. 이 가이드 하나와 영상만으로 처음부터 끝까지 스스로 따라 할 수 있게 정리했습니다.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="panel">
+    <h2>무엇을 만드나</h2>
+    <p class="flow" role="img" aria-label="요청 경로: 개발자 PC의 Claude Code, 사내 LiteLLM, 같은 VM의 브리지, GitHub Copilot의 Claude, GPT, Gemini 모델 순서"><span>개발자 PC<small>Claude Code</small></span><i>→</i><span class="hl">사내 LiteLLM<small>가상 키 · 모델 8개(UI 등록)</small></span><i>→</i><span class="hl">같은 VM의 브리지<small>127.0.0.1 · 브리지 키</small></span><i>→</i><span>GitHub Copilot<small>Claude · GPT · Gemini</small></span></p>
+    <p>개발자 PC에는 GitHub 로그인이 없고 <b>개인 가상 키</b>만 있습니다. 브리지와 Copilot 인증은 VM 한 곳에서만 하고, 모델은 LiteLLM <b>관리 UI(브라우저)</b>에서 등록합니다.</p>
+    <ul class="chips">
+      <li><b>Claude</b> Sonnet 5.5 · Haiku 5.5</li>
+      <li><b>GPT</b> 6.2 Sol · 6.1 Terra · 6 Luna</li>
+      <li><b>Gemini 4</b> Carbon · Hydrogen · Neon</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="guide-enterprise.html">상세 가이드 열기 →</a>
+      <a class="btn ghost" href="guide-enterprise.html#video">영상으로 먼저 보기</a>
+      <a class="btn ghost" href="guide-enterprise.html#verified">검증한 것 · 못한 것</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>이 가이드가 다루는 것</h2>
+    <div class="grid">
+      <div class="item"><h3>UI만으로 모델 등록</h3><p>설정 파일이나 API 없이 LiteLLM 관리 UI의 Add Model 화면으로 모델 8개를 등록합니다. 화면마다 캡처와 “이렇게 보이면 성공”을 붙였습니다.</p></div>
+      <div class="item"><h3>기존 LiteLLM 점검</h3><p>이미 운영 중인 서버를 읽기만 해서 버전 · DB 연결 · 같은 이름의 모델 · 기존 키의 모델 허용 목록을 확인합니다. 서버에서 바꿀 것은 많아야 한 가지이고, 되돌리는 방법도 있습니다.</p></div>
+      <div class="item"><h3>검증한 8개 모델</h3><p>Claude 2종 · GPT 3종 · Gemini 4 3종을 LiteLLM을 거쳐 Claude Code로 호출해 확인했습니다. 모델별 입력 한도 · 추론 강도와 Claude Code의 압축 창 설정을 정리했습니다.</p></div>
+      <div class="item"><h3>키 · 헤더 · 개발자 PC</h3><p>마스터 키 · 브리지 키 · Copilot 토큰 · 가상 키 4종의 구분, 세션 헤더 전달, 개발자별 키 발급, Claude Code 관리 설정을 담았습니다.</p></div>
+      <div class="item"><h3>운영 · 약관 확인</h3><p>재시작과 토큰 만료, 동시 사용, 되돌리기를 짧게 모았고, 계정 1개를 여러 사람이 쓰는 구조에서 GitHub · Anthropic에 확인할 질문을 정리했습니다.</p></div>
+      <div class="item"><h3>장애 해결</h3><p>개발자가 본 메시지에서 원인을 찾는 표입니다. 시험에서 실제로 본 증상 위주로 10가지 안팎을 담았습니다.</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>이런 분에게</h2>
+    <p><b>플랫폼 · LiteLLM 관리자</b>는 STEP 1~8, 10을, <b>개발자</b>는 STEP 9를, <b>보안 · 법무 담당</b>은 가이드의 “운영 · 약관 확인”과 “계정 1개 구조와 확인할 질문”을 먼저 읽으세요. LiteLLM이 아직 없거나 모델을 설정 파일로 관리하는 경우의 시작 위치도 가이드 앞부분의 표에 있습니다.</p>
+    <p>개인 PC 한 대에서 브리지 구성을 먼저 체험해 보려면 기존 실습 가이드를 쓰세요: <a href="../HANDS_ON_DIRECT_KO.html">실습 ① 직접 연결</a> · <a href="../HANDS_ON_LITELLM_KO.html">실습 ② LiteLLM 경유</a> · <a href="../index.html">실습 가이드 목록</a>.</p>
+  </section>
+
+  <section class="notice">
+    <b class="t">비공식 통합이며 약관 확인이 필요합니다</b>
+    <p>Claude Code에서 GitHub Copilot 모델을 쓰는 구성은 Anthropic과 GitHub(Microsoft) 어느 쪽도 지원한다고 밝히지 않은 <b>비공식 통합</b>입니다. 이 구성은 <b>Copilot 계정 1개로 모든 개발자의 요청을 처리</b>하므로 GitHub 약관 · Copilot 라이선스 · Anthropic 이용 조건에 맞는지 서면으로 확인하기 전에는 소수의 시험 사용자로 범위를 제한하세요. 가이드는 허용 여부를 판단하지 않고, 확인할 질문만 정리했습니다.</p>
+    <p>x86_64 Linux · 사내 프록시 · Windows PC처럼 시험하지 못한 환경과 이 가이드가 다루지 않는 범위(TLS · Kubernetes)는 가이드의 “검증 범위”에 적었습니다.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>검증 범위.</b> 가이드의 “직접 확인”은 작성자 환경에서 실제로 실행한 것이고, 항목별 결과는 가이드의 <a href="guide-enterprise.html#verified">검증 범위</a>에 모았습니다.</p>
+  <p>더 읽기: <a href="https://github.com/junwoojeong100/cc-mscp-sdk-v2/blob/main/README_KO.md">README</a> · <a href="https://github.com/junwoojeong100/cc-mscp-sdk-v2/blob/main/docs/DIAGNOSTICS_KO.md">진단 가이드</a> · <a href="https://github.com/junwoojeong100/cc-mscp-sdk-v2">GitHub 저장소</a></p>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const paint = () => { btn.textContent = root.dataset.theme === "dark" ? "라이트 모드" : "다크 모드"; };
+  paint();
+  btn.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    paint();
+    try { localStorage.setItem("handson:theme", JSON.stringify(next)); } catch { /* storage may be blocked */ }
+  });
+})();
+</script>
+</body>
+</html>
