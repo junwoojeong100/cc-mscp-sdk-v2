@@ -18,6 +18,8 @@ Prefer screenshots and a recorded walkthrough? Open the step-by-step guides stra
 
 Company rollout guide (Korean): [overview](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/) · [step-by-step guide](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) — for a platform team that serves its developers through an existing LiteLLM gateway, with the bridge on the same VM.
 
+LiteLLM direct-connection guide (Korean): [step-by-step guide](https://junwoojeong100.github.io/cc-mscp-sdk-v2/litellm-copilot/guide-litellm-copilot.html) — for a team that already runs LiteLLM and wants GitHub Copilot models through LiteLLM's built-in `github_copilot/` provider, with no bridge and no Microsoft Copilot SDK.
+
 ## Quick start (Direct SDK)
 
 ### Requirements
@@ -353,4 +355,5 @@ Plain `npm run verify` selects the full matrix with one model worker, `--timeout
 | Latest recorded core-scenario results by model | [Verification results](docs/VERIFICATION.md) |
 | How to use or run a LiteLLM gateway, or add the bridge to your own LiteLLM | [LiteLLM guide](docs/LITELLM.md) |
 | Step-by-step with screenshots and video | [① Direct SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_EN.html) · [② through LiteLLM](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_EN.html) · in Korean: [①](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_KO.html) · [②](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_KO.html) |
+| How to roll out Claude Code through an existing LiteLLM gateway (Korean) | [With this bridge](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) · [Without the bridge or the Microsoft Copilot SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/litellm-copilot/guide-litellm-copilot.html) |
 | Every environment variable and its default | [`.env.example`](.env.example) |
