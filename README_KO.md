@@ -18,6 +18,8 @@
 
 기업 도입 가이드(한국어): [개요](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/) · [단계별 상세 가이드](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) — 개발자들이 이미 운영 중인 LiteLLM 게이트웨이를 거쳐 같은 VM의 브리지로 Copilot 모델을 쓰는 구성을 다루는 고객 · 파트너용 문서입니다.
 
+LiteLLM 직접 연결 가이드(한국어): [단계별 상세 가이드](https://junwoojeong100.github.io/cc-mscp-sdk-v2/litellm-copilot/guide-litellm-copilot.html) — 이미 LiteLLM을 운영 중인 팀이 LiteLLM 내장 `github_copilot/` 공급자로 GitHub Copilot 모델을 쓰는 구성을 다룹니다. 브리지와 Microsoft Copilot SDK가 필요 없습니다.
+
 ## 빠른 시작 (Direct SDK)
 
 ### 준비 사항
@@ -353,4 +355,5 @@ npm run verify -- --dry-run
 | 마지막으로 기록한 핵심 시나리오의 모델별 결과 | [검증 결과](docs/VERIFICATION_KO.md) |
 | LiteLLM 게이트웨이 사용과 운영, 기존 LiteLLM에 브리지 추가 | [LiteLLM 가이드](docs/LITELLM_KO.md) |
 | 화면 캡처와 영상으로 따라 하기 | [실습 가이드 ① Direct SDK](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_DIRECT_KO.html) · [실습 가이드 ② LiteLLM 경유](https://junwoojeong100.github.io/cc-mscp-sdk-v2/HANDS_ON_LITELLM_KO.html) |
+| 기존 LiteLLM 게이트웨이로 Claude Code 도입하기 | [브리지 사용](https://junwoojeong100.github.io/cc-mscp-sdk-v2/enterprise/guide-enterprise.html) · [브리지·Microsoft Copilot SDK 없이](https://junwoojeong100.github.io/cc-mscp-sdk-v2/litellm-copilot/guide-litellm-copilot.html) |
 | 모든 환경 변수와 기본값 | [`.env.example`](.env.example) |
